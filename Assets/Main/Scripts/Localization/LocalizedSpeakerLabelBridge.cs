@@ -79,10 +79,10 @@ public sealed class LocalizedSpeakerLabelBridge : MonoBehaviour
         switch (canonical)
         {
             case "AMBROSE":
-                return Select(language, "Ambrose", "安布罗斯", "アンブローズ", "앰브로즈");
+                return Select(language, "Participant", "参与者", "参加者", "참여자");
 
             case "THE_JUDGE":
-                return Select(language, "The Judge", "神使", "神の使い", "신의 사자");
+                return Select(language, "Host", "主持人", "進行役", "진행자");
 
             case "SYSTEM":
                 return Select(language, "System", "系统", "システム", "시스템");
@@ -97,14 +97,14 @@ public sealed class LocalizedSpeakerLabelBridge : MonoBehaviour
 
     private static string Canonicalize(string value)
     {
-        if (EqualsAny(value, "Ambrose", "安布罗斯", "アンブローズ", "앰브로즈"))
+        if (EqualsAny(value, "Participant", "Ambrose", "安布罗斯", "アンブローズ", "앰브로즈"))
         {
             return "AMBROSE";
         }
 
         if (EqualsAny(
             value,
-            "The Judge",
+            "Host", "Sera", "The Judge",
             "Judge",
             "神使",
             "神の使い",

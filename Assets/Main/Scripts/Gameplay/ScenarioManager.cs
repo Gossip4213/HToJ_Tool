@@ -101,6 +101,7 @@ public class ScenarioManager : MonoBehaviour
 
         switch (normalizedSpeaker)
         {
+            case "host":
             case "thejudge":
             case "judge":
             case "神使":
@@ -114,6 +115,7 @@ public class ScenarioManager : MonoBehaviour
                 candidates.Add("Sera");
                 candidates.Add("Judge_test");
                 break;
+            case "participant":
             case "ambrose":
             case "主角":
                 candidates.Add("Ambrose_test");

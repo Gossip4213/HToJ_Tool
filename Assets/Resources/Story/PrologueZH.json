@@ -1,1 +1,1 @@
-﻿{"inkVersion":21,"root":[[{"->":"prologue_intro"},["done",{"#f":5,"#n":"g-0"}],null],"done",{"prologue_intro":["#","^speaker: Ambrose","/#","^世界是荒诞的，但我们仍必须想象西西弗斯是幸福的。","\n","#","^speaker: The Judge","/#","^审理现在开始。请准备接受考验。","\n","^第一项，是电车难题。","\n","#","^load_scene: Chapter0_Test","/#","end",{"#f":1}],"#f":1}],"listDefs":{}}
+{"inkVersion":21,"root":[[{"->":"prologue_intro"},["done",{"#n":"g-0"}],null],"done",{"prologue_intro":["#","^speaker: Host","/#","^欢迎参加本次研究。接下来，你会看到三个情境。","\n","^你可以先查看相关信息，再做出选择。","\n","#","^load_scene: Chapter0_Test","/#","end",null]}],"listDefs":{}}

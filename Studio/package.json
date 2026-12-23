@@ -1,0 +1,1 @@
+{"name":"htoj-studio","private":true,"version":"0.2.0","scripts":{"build":"node build.cjs","test":"node build.cjs && node --test tests/*.test.cjs"},"devDependencies":{"inkjs":"2.4.1"}}

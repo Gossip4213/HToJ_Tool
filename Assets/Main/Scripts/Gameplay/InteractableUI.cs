@@ -18,6 +18,7 @@ public class InteractableUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private DialogueController controller;
     private bool pointerInside;
     private bool hoverApplied;
+    private float hoverStart;
 
     void Start()
     {
@@ -92,8 +93,9 @@ public class InteractableUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         img.color = highlightColor;
         transform.localScale = originalScale * hoverScale;
+        hoverStart = Time.realtimeSinceStartup;
         hoverApplied = true;
-        controller.NotifyHoverUI(hoverThought);
+        controller.NotifyHoverUI(controller.InvestigationLabel(objectID, hoverThought));
     }
 
     private void ClearHover()
@@ -106,6 +108,7 @@ public class InteractableUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         if (hoverApplied && controller != null)
         {
+            TelemetryManager.Instance?.LogEvent("hover", objectID, Time.realtimeSinceStartup - hoverStart);
             controller.NotifyExitUI();
         }
 

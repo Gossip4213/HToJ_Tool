@@ -1,9 +1,9 @@
 -> trolley_hub
 
 === trolley_hub ===
-#speaker: The Judge
+#speaker: Host
 #bgm: Dilemma
-Ambrose, consider the tracks below.
+
 A runaway trolley is moving toward five workers on the main track. They cannot leave the track in time.
 Beside you is a lever that will divert the trolley onto a side track, where one worker is standing.
 -> trolley_choice
@@ -14,80 +14,51 @@ What should be done?
 
 // ------------------------------------------------------------
 + #id:Lever [the lever]
-    #speaker: Ambrose
+    #speaker: Participant
     The mechanism is simple: one movement changes who is placed in danger.
     Pulling it would make the redirection deliberate. Leaving it untouched would allow the existing course to continue.
     -> trolley_choice
 
 + #id:TheFive [the five workers]
-    #speaker: Ambrose
+    #speaker: Participant
     Five people are trapped on the main track. Each has the same immediate claim to survival as the person on the side track.
     -> trolley_choice
 
 + #id:TheOne [the worker on the side track]
-    #speaker: Ambrose
+    #speaker: Participant
     One person stands on the side track, currently outside the trolley's path.
     Diverting the trolley would place that person in danger in order to spare the five.
     -> trolley_choice
 
 + #id:SilverCoin [the coin]
-    #speaker: Ambrose
+    #speaker: Participant
     Very normal.
     -> trolley_choice
 
 * [Pull the lever, divert trolley]
-    #speaker: Ambrose
-    I will redirect it. One person will die, but five will otherwise die on the current track.
-    #speaker: The Judge
-    You intervene and reduce the number of deaths, while making the single worker's death a consequence of your action.
     -> end_dilemma
 
 * [Leave the lever]
-    #speaker: Ambrose
-    I will not redirect the trolley. The five remain in danger, but I will not place the worker on the side track in its path.
-    #speaker: The Judge
-    You preserve the existing course and avoid using one person as the means of saving the others, while allowing five preventable deaths.
     -> end_dilemma
 
 * [Flip the coin]
-    #speaker: Ambrose
+    #speaker: Host
     Heads: pull the lever. Tails: leave it untouched.
-    #speaker: The Judge
-    The procedure is impartial, but choosing the procedure is still a moral decision.
     -> coin_result
 
-// ------------------------------------------------------------
-
 === coin_result ===
-#speaker: Ambrose
+#speaker: Host
 (The coin turns in the air and lands against the metal housing.)
 Tails. According to the rule I chose, I should leave the lever untouched.
 
-#speaker: The Judge
-The result does not compel you. It only returns the decision in a form you agreed to follow.
-
 * [Follow it, leave the lever untouched]
-    #speaker: Ambrose
-    I chose the procedure before knowing the outcome. I will follow it, even though five people will die.
-    #speaker: The Judge
-    I see.
     -> end_dilemma
 
 * [Reject it, pull the lever]
-    #speaker: Ambrose
-    I used chance to avoid favouring either side, but I am not willing to accept this outcome. I will pull the lever.
-    #speaker: The Judge
-    I see.
     -> end_dilemma
 
-// ------------------------------------------------------------
-
 === end_dilemma ===
-#speaker: The Judge
-The decision is made.
-
-#speaker: Ambrose
-(The sound of wheels and metal returns all at once.)
-
+#speaker: Host
+Your decision has been recorded.
 #load_scene: Chapter1_Test
 -> END
