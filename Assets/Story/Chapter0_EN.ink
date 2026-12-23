@@ -15,30 +15,28 @@ What should be done?
 // ------------------------------------------------------------
 + #id:Lever [the lever]
     #speaker: Participant
-    The mechanism is simple: one movement changes who is placed in danger.
-    Pulling it would make the redirection deliberate. Leaving it untouched would allow the existing course to continue.
+    The lever operates the switch. It cannot stop the trolley.
     -> trolley_choice
 
 + #id:TheFive [the five workers]
     #speaker: Participant
-    Five people are trapped on the main track. Each has the same immediate claim to survival as the person on the side track.
+    Five workers are on the main track. They cannot move clear in time.
     -> trolley_choice
 
 + #id:TheOne [the worker on the side track]
     #speaker: Participant
-    One person stands on the side track, currently outside the trolley's path.
-    Diverting the trolley would place that person in danger in order to spare the five.
+    One worker is on the side track. The trolley will reach that track only if you pull the lever.
     -> trolley_choice
 
 + #id:SilverCoin [the coin]
     #speaker: Participant
-    Very normal.
+    The coin has two sides. You can decide whether to follow the result after seeing it.
     -> trolley_choice
 
-* [Pull the lever, divert trolley]
+* [Pull the lever to divert the trolley]
     -> end_dilemma
 
-* [Leave the lever]
+* [Leave the lever untouched]
     -> end_dilemma
 
 * [Flip the coin]

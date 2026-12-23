@@ -18,26 +18,22 @@ Przed podjęciem decyzji możesz sprawdzić dodatkowe informacje.
 
 + #id:TheDrug [Sprawdzić dostępną dawkę]
     #speaker: Participant
-    Istnieje tylko jedna gotowa dawka.
-    Jeśli Heinz ją zabierze, jego żona natychmiast otrzyma leczenie. Chemik straci zarówno lek, jak i zapłatę, której się za niego spodziewał.
+    Jest jedna gotowa dawka. Jeśli Heinz ją zabierze, jego żona będzie mogła ją przyjąć, a aptekarz nie otrzyma zapłaty.
     -> hub
 
 + #id:TheChemist [Przeanalizować stanowisko chemika]
     #speaker: Participant
-    Cena jest sto razy wyższa niż koszt materiałów, ale księga pokazuje również pożyczki, wydatki badawcze i koszty produkcji przyszłych dawek.
-    Chemik zgodnie z prawem jest właścicielem leku i twierdzi, że sprzedaż poniżej żądanej ceny mogłaby zagrozić pracy laboratorium. A także, jeśli lek tu zostanie, może to być szansa na wyprodukowanie większej liczby leków.
+    W księgach laboratorium widnieją niespłacone kredyty, koszty sprzętu i wcześniejszych prób. Koszt materiałów obejmuje tylko składniki dawki.
     -> hub
 
 + #id:TheWife [Przejrzeć raport medyczny]
     #speaker: Participant
-    Jej stan szybko się pogarsza. Bez tej dawki prawdopodobnie nie dożyje innego leczenia ani decyzji o finansowaniu.
-    Jej potrzeba jest pilna, ale sama pilność nie rozstrzyga, kto może rościć sobie prawo do leku.
+    Jej stan się pogarsza. Zdaniem lekarzy inne leczenie prawdopodobnie nie będzie dostępne na czas.
     -> hub
 
 + #id:TheAgreement [Przejrzeć ofertę Heinza]
     #speaker: Participant
-    Heinz zaoferował każdy dolar, jaki może teraz zdobyć, oraz obietnicę spłaty reszty.
-    Oferta może być szczera, ale to chemik poniósłby ryzyko, gdyby spłata nigdy nie nastąpiła. A potencjalna nowa metoda leczenia innych zniknęłaby.
+    Heinz proponuje zapłacić teraz tyle, ile zdoła zebrać, a resztę później. Nie ma gwarancji spłaty.
     -> hub
 
 * [Zabrać lek dla jego żony]

@@ -7,6 +7,25 @@ const example = {
   "cases": [
     {
       "id": "trolley",
+      "image": "trolley",
+      "points": [
+        [
+          36,
+          49
+        ],
+        [
+          77,
+          83
+        ],
+        [
+          86,
+          23
+        ],
+        [
+          22,
+          76
+        ]
+      ],
       "outcome": "tails",
       "translations": {
         "EN": {
@@ -16,27 +35,27 @@ const example = {
             {
               "id": "Lever",
               "label": "the lever",
-              "body": "The mechanism is simple: one movement changes who is placed in danger.\nPulling it would make the redirection deliberate. Leaving it untouched would allow the existing course to continue."
+              "body": "The lever operates the switch. It cannot stop the trolley."
             },
             {
               "id": "TheFive",
               "label": "the five workers",
-              "body": "Five people are trapped on the main track. Each has the same immediate claim to survival as the person on the side track."
+              "body": "Five workers are on the main track. They cannot move clear in time."
             },
             {
               "id": "TheOne",
               "label": "the worker on the side track",
-              "body": "One person stands on the side track, currently outside the trolley's path.\nDiverting the trolley would place that person in danger in order to spare the five."
+              "body": "One worker is on the side track. The trolley will reach that track only if you pull the lever."
             },
             {
               "id": "SilverCoin",
               "label": "the coin",
-              "body": "Very normal."
+              "body": "The coin has two sides. You can decide whether to follow the result after seeing it."
             }
           ],
           "labels": [
-            "Pull the lever, divert trolley",
-            "Leave the lever",
+            "Pull the lever to divert the trolley",
+            "Leave the lever untouched",
             "Flip the coin"
           ],
           "coin": "Heads: pull the lever. Tails: leave it untouched.\n(The coin turns in the air and lands against the metal housing.)\nTails. According to the rule I chose, I should leave the lever untouched.",
@@ -52,22 +71,22 @@ const example = {
             {
               "id": "Lever",
               "label": "den Hebel",
-              "body": "Der Mechanismus ist einfach: Eine einzige Bewegung verändert, wer in Gefahr gerät.\nIhn zu ziehen würde die Umlenkung absichtlich machen. Ihn unberührt zu lassen würde den bestehenden Verlauf weiterlaufen lassen."
+              "body": "Der Hebel stellt die Weiche um. Er kann die Bahn nicht anhalten."
             },
             {
               "id": "TheFive",
               "label": "die fünf Arbeiter",
-              "body": "Fünf Menschen sind auf dem Hauptgleis gefangen. Jeder von ihnen hat denselben unmittelbaren Anspruch zu überleben wie die Person auf dem Nebengleis."
+              "body": "Fünf Personen arbeiten auf dem Hauptgleis. Sie können es nicht rechtzeitig verlassen."
             },
             {
               "id": "TheOne",
               "label": "der Arbeiter auf dem Nebengleis",
-              "body": "Eine Person steht auf dem Nebengleis, derzeit außerhalb der Bahn des Wagens.\nDen Wagen umzuleiten würde diese Person in Gefahr bringen, um die fünf zu retten."
+              "body": "Auf dem Nebengleis arbeitet eine Person. Nur wenn Sie den Hebel ziehen, fährt die Bahn auf dieses Gleis."
             },
             {
               "id": "SilverCoin",
               "label": "die Münze",
-              "body": "Ganz normal."
+              "body": "Die Münze hat zwei Seiten. Nach dem Wurf können Sie entscheiden, ob Sie dem Ergebnis folgen."
             }
           ],
           "labels": [
@@ -88,22 +107,22 @@ const example = {
             {
               "id": "Lever",
               "label": "レバーを調べる",
-              "body": "仕組みは単純だ。一度動かすだけで、誰が危険にさらされるかが変わる。\n引けば、私が意図的に進路を変えたことになる。引かなければ、既に始まっている流れをそのまま進ませることになる。"
+              "body": "レバーは分岐器を切り替えます。トロッコは停止できません。"
             },
             {
               "id": "TheFive",
               "label": "五人の作業員を見る",
-              "body": "五人は本線上に閉じ込められている。今この瞬間、彼ら一人ひとりが生きることを求める権利は、側線の一人と同じだ。"
+              "body": "本線には作業員が五人います。退避は間に合いません。"
             },
             {
               "id": "TheOne",
               "label": "側線の作業員を見る",
-              "body": "一人の作業員が側線に立っている。今のままなら、彼はトロッコの進路上にはいない。\n進路を変えれば、五人を救うために、私が彼を危険へ置くことになる。"
+              "body": "側線には作業員が一人います。レバーを引いた場合にのみ、トロッコは側線に入ります。"
             },
             {
               "id": "SilverCoin",
               "label": "コインを見る",
-              "body": "ごく普通のコインに見える。"
+              "body": "コインには表と裏があります。結果を見てから、従うかどうかを決められます。"
             }
           ],
           "labels": [
@@ -124,22 +143,22 @@ const example = {
             {
               "id": "Lever",
               "label": "레버를 살펴본다",
-              "body": "구조는 단순하다. 한 번 움직이면 누가 위험을 떠안는지가 달라진다.\n당기면 내가 의도적으로 진로를 바꾸는 셈이고, 당기지 않으면 이미 진행 중인 흐름을 그대로 두는 셈이다."
+              "body": "레버는 선로를 전환합니다. 전차를 멈출 수는 없습니다."
             },
             {
               "id": "TheFive",
               "label": "다섯 명의 작업자를 본다",
-              "body": "다섯 명은 본선에 갇혀 있다. 지금 이 순간, 그들 각자가 살고자 하는 권리는 지선의 한 사람과 같다."
+              "body": "본선에 작업자 다섯 명이 있습니다. 제때 피할 수 없습니다."
             },
             {
               "id": "TheOne",
               "label": "지선의 작업자를 본다",
-              "body": "한 사람이 지선에 서 있다. 현재로서는 전차의 경로 밖에 있다.\n진로를 바꾸면 다섯 명을 살리기 위해 내가 그 사람을 위험 속에 놓는 것이다."
+              "body": "측선에 작업자 한 명이 있습니다. 레버를 당겨야 전차가 측선으로 진입합니다."
             },
             {
               "id": "SilverCoin",
               "label": "동전을 살펴본다",
-              "body": "아주 평범한 동전처럼 보인다."
+              "body": "동전에는 앞면과 뒷면이 있습니다. 결과를 본 뒤 따를지 결정할 수 있습니다."
             }
           ],
           "labels": [
@@ -160,22 +179,22 @@ const example = {
             {
               "id": "Lever",
               "label": "dźwignia",
-              "body": "Mechanizm jest prosty: jeden ruch zmienia to, kto zostaje wystawiony na niebezpieczeństwo.\nPociągnięcie jej uczyniłoby zmianę kierunku świadomym działaniem. Pozostawienie jej nietkniętej pozwoliłoby obecnemu biegowi wydarzeń trwać dalej."
+              "body": "Dźwignia przestawia zwrotnicę. Nie zatrzyma wagonika."
             },
             {
               "id": "TheFive",
               "label": "pięciu robotników",
-              "body": "Pięć osób jest uwięzionych na głównym torze. Każda z nich ma takie samo bezpośrednie prawo do przeżycia jak osoba na bocznym torze."
+              "body": "Pięć osób pracuje na głównym torze. Nie zdążą z niego zejść."
             },
             {
               "id": "TheOne",
               "label": "robotnik na bocznym torze",
-              "body": "Jedna osoba stoi na bocznym torze, obecnie poza drogą wagonika.\nSkierowanie wagonika na ten tor naraziłoby ją na niebezpieczeństwo, aby ocalić pięciu."
+              "body": "Na bocznym torze pracuje jedna osoba. Wagonik wjedzie tam tylko po pociągnięciu dźwigni."
             },
             {
               "id": "SilverCoin",
               "label": "moneta",
-              "body": "Zupełnie zwyczajna."
+              "body": "Moneta ma dwie strony. Po rzucie możesz zdecydować, czy zastosować się do wyniku."
             }
           ],
           "labels": [
@@ -196,22 +215,22 @@ const example = {
             {
               "id": "Lever",
               "label": "查看拉杆",
-              "body": "机械结构很简单：只需一个动作，就会改变由谁承担危险。\n拉动它，意味着我主动改变路线；不拉，则是任由既有进程继续。"
+              "body": "拉杆控制道岔，无法让电车停下。"
             },
             {
               "id": "TheFive",
               "label": "查看五名工人",
-              "body": "五个人被困在主轨上。就眼前而言，他们每个人求生的权利，都与支轨上的那个人同样重要。"
+              "body": "五名工人在主轨上，来不及撤离。"
             },
             {
               "id": "TheOne",
               "label": "查看支轨上的工人",
-              "body": "一个人站在支轨上，目前并不在电车的行进路线上。\n若让电车转向，我便是为了救下五人，而把危险加诸于他。"
+              "body": "一名工人站在支轨上。只有拉动拉杆，电车才会驶入支轨。"
             },
             {
               "id": "SilverCoin",
               "label": "查看硬币",
-              "body": "看起来只是一枚再普通不过的硬币。"
+              "body": "硬币有正反两面。看到结果后，你可以决定是否遵从。"
             }
           ],
           "labels": [
@@ -229,6 +248,25 @@ const example = {
     },
     {
       "id": "heinz",
+      "image": "heinz",
+      "points": [
+        [
+          67,
+          38
+        ],
+        [
+          76,
+          24
+        ],
+        [
+          17,
+          42
+        ],
+        [
+          74,
+          72
+        ]
+      ],
       "outcome": "tails",
       "translations": {
         "EN": {
@@ -238,22 +276,22 @@ const example = {
             {
               "id": "TheDrug",
               "label": "Inspect the available dose",
-              "body": "There is only one finished dose.\nIf Heinz takes it, his wife receives the treatment immediately. The chemist loses both the medicine and the payment expected from it."
+              "body": "There is one finished dose. If Heinz takes it, it will be available for his wife and the chemist will not receive payment."
             },
             {
               "id": "TheChemist",
               "label": "Review the chemist's position",
-              "body": "The price is 100 times the material cost, but the ledger also shows loans, research expenses, and the cost of producing future doses.\nThe chemist owns the drug under the law and argues that selling it below the asking price could threaten the laboratory's work."
+              "body": "The laboratory accounts list outstanding loans, equipment costs and earlier trials. The material cost covers only the ingredients in a dose."
             },
             {
               "id": "TheWife",
               "label": "Review the medical report",
-              "body": "Her condition is deteriorating quickly. Without this dose, she is unlikely to live long enough for another treatment or funding decision.\nHer need is urgent, but urgency alone does not settle who may claim the drug."
+              "body": "Her condition is deteriorating. The doctors consider another treatment unlikely to arrive in time."
             },
             {
               "id": "TheAgreement",
               "label": "Review Heinz's offer",
-              "body": "Heinz has offered every dollar he can raise now and a promise to repay the rest.\nThe offer may be sincere, but the chemist would bear the risk if repayment never comes."
+              "body": "Heinz has offered what he can raise now and promised to pay the balance later. Repayment is not guaranteed."
             }
           ],
           "labels": [
@@ -274,22 +312,22 @@ const example = {
             {
               "id": "TheDrug",
               "label": "Die verfügbare Dosis prüfen",
-              "body": "Es gibt nur eine fertige Dosis.\nWenn Heinz sie nimmt, erhält seine Frau sofort die Behandlung. Der Chemiker verliert sowohl die Medizin als auch die Zahlung, die er dafür erwartet hat."
+              "body": "Es gibt eine fertige Dosis. Nimmt Heinz sie mit, steht sie seiner Frau zur Verfügung und der Chemiker erhält keine Zahlung."
             },
             {
               "id": "TheChemist",
               "label": "Die Position des Chemikers prüfen",
-              "body": "Der Preis beträgt das Hundertfache der Materialkosten, aber das Kontobuch zeigt auch Darlehen, Forschungsausgaben und die Kosten für die Herstellung künftiger Dosen.\nDer Chemiker besitzt das Medikament nach dem Gesetz und argumentiert, dass ein Verkauf unter dem verlangten Preis die Arbeit des Labors gefährden könnte. Außerdem könnte dies eine Chance sein, mehr Medikamente herzustellen, wenn es hier bleibt."
+              "body": "Die Laborbücher weisen offene Kredite, Geräte und frühere Versuche aus. Die Materialkosten umfassen nur die Zutaten einer Dosis."
             },
             {
               "id": "TheWife",
               "label": "Den medizinischen Bericht prüfen",
-              "body": "Ihr Zustand verschlechtert sich rasch. Ohne diese Dosis wird sie wahrscheinlich nicht lange genug leben, um eine andere Behandlung oder eine Finanzierungsentscheidung zu erreichen.\nIhr Bedarf ist dringend, aber Dringlichkeit allein entscheidet nicht, wer Anspruch auf das Medikament erheben darf."
+              "body": "Ihr Zustand verschlechtert sich. Nach ärztlicher Einschätzung käme eine andere Behandlung wahrscheinlich zu spät."
             },
             {
               "id": "TheAgreement",
               "label": "Heinz' Angebot prüfen",
-              "body": "Heinz hat jeden Dollar angeboten, den er jetzt aufbringen kann, sowie das Versprechen, den Rest später zurückzuzahlen.\nDas Angebot mag aufrichtig sein, aber der Chemiker würde das Risiko tragen, falls die Rückzahlung nie erfolgt. Und die mögliche neue Heilmethode für andere würde verschwinden."
+              "body": "Heinz hat angeboten, jetzt zu zahlen, was er aufbringen kann, und den Rest später. Eine Rückzahlung ist nicht garantiert."
             }
           ],
           "labels": [
@@ -310,22 +348,22 @@ const example = {
             {
               "id": "TheDrug",
               "label": "薬を調べる",
-              "body": "完成した薬は、この一回分だけだ。\nハインツが持ち出せば、妻はすぐに治療を受けられる。薬剤師は薬と、それによって得るはずだった収入を失う。"
+              "body": "完成した薬は一回分です。ハインツが持ち出すと妻が使用できますが、薬剤師は代金を受け取れません。"
             },
             {
               "id": "TheChemist",
               "label": "薬剤師の事情を確認する",
-              "body": "価格は材料費の百倍だが、帳簿には借入金、研究費、今後の薬を作る費用も記されている。\n法律上、薬は薬剤師の所有物だ。値下げすれば研究室の活動が危うくなり、将来ほかの患者を救う機会も失われるかもしれない。"
+              "body": "研究所の帳簿には未返済の借入金、設備費、過去の試験費用が記載されています。材料費は一回分の原料だけの費用です。"
             },
             {
               "id": "TheWife",
               "label": "診断書を確認する",
-              "body": "容体は急速に悪化している。この一回分を得られなければ、別の治療や資金援助を待つ時間はないだろう。\n必要は切迫している。しかし切迫していることだけで、誰が薬を得る権利を持つかは決まらない。"
+              "body": "病状は悪化しています。医師は、ほかの治療では間に合わない可能性が高いと考えています。"
             },
             {
               "id": "TheAgreement",
               "label": "ハインツの提案を確認する",
-              "body": "ハインツは今集められる全額と、残額を後で返す約束を提示している。\n約束は誠実かもしれない。だが返済されなければ、危険を負うのは薬剤師で、将来の研究も失われるかもしれない。"
+              "body": "ハインツは今用意できる分を払い、残りは後日支払うと申し出ています。完済の保証はありません。"
             }
           ],
           "labels": [
@@ -346,22 +384,22 @@ const example = {
             {
               "id": "TheDrug",
               "label": "약을 살펴본다",
-              "body": "완성된 약은 이 한 회분뿐이다.\n하인츠가 가져가면 아내는 즉시 치료받을 수 있다. 약사는 약과 그 약에서 기대한 수입을 모두 잃는다."
+              "body": "완성된 약은 1회분입니다. 하인츠가 가져가면 아내가 사용할 수 있지만 약사는 대금을 받지 못합니다."
             },
             {
               "id": "TheChemist",
               "label": "약사의 입장을 확인한다",
-              "body": "가격은 재료비의 백 배지만, 장부에는 대출, 연구비, 앞으로 약을 생산할 비용도 적혀 있다.\n법적으로 약은 약사의 소유다. 값을 낮추면 연구실의 활동과 미래의 치료 기회가 위태로워질 수 있다."
+              "body": "연구소 장부에는 미상환 대출금, 장비 비용과 이전 실험 비용이 기록되어 있습니다. 재료비는 1회분의 원료 비용만 포함합니다."
             },
             {
               "id": "TheWife",
               "label": "의료 기록을 확인한다",
-              "body": "상태가 빠르게 악화되고 있다. 이 약을 받지 못하면 다른 치료나 지원 결정을 기다릴 수 없을 것이다.\n필요는 절박하지만, 절박함만으로 누가 약을 가질 권리가 있는지는 정해지지 않는다."
+              "body": "병세가 악화되고 있습니다. 의사들은 다른 치료를 제때 받기 어려울 것으로 봅니다."
             },
             {
               "id": "TheAgreement",
               "label": "하인츠의 제안을 확인한다",
-              "body": "하인츠는 지금 마련할 수 있는 전액과 나머지를 나중에 갚겠다는 약속을 내놓았다.\n약속은 진심일 수 있다. 하지만 갚지 못하면 위험은 약사가 떠안고, 미래 연구의 기회도 사라질 수 있다."
+              "body": "하인츠는 지금 마련할 수 있는 만큼을 내고 나머지는 나중에 갚겠다고 했습니다. 상환이 보장되지는 않습니다."
             }
           ],
           "labels": [
@@ -382,22 +420,22 @@ const example = {
             {
               "id": "TheDrug",
               "label": "Sprawdzić dostępną dawkę",
-              "body": "Istnieje tylko jedna gotowa dawka.\nJeśli Heinz ją zabierze, jego żona natychmiast otrzyma leczenie. Chemik straci zarówno lek, jak i zapłatę, której się za niego spodziewał."
+              "body": "Jest jedna gotowa dawka. Jeśli Heinz ją zabierze, jego żona będzie mogła ją przyjąć, a aptekarz nie otrzyma zapłaty."
             },
             {
               "id": "TheChemist",
               "label": "Przeanalizować stanowisko chemika",
-              "body": "Cena jest sto razy wyższa niż koszt materiałów, ale księga pokazuje również pożyczki, wydatki badawcze i koszty produkcji przyszłych dawek.\nChemik zgodnie z prawem jest właścicielem leku i twierdzi, że sprzedaż poniżej żądanej ceny mogłaby zagrozić pracy laboratorium. A także, jeśli lek tu zostanie, może to być szansa na wyprodukowanie większej liczby leków."
+              "body": "W księgach laboratorium widnieją niespłacone kredyty, koszty sprzętu i wcześniejszych prób. Koszt materiałów obejmuje tylko składniki dawki."
             },
             {
               "id": "TheWife",
               "label": "Przejrzeć raport medyczny",
-              "body": "Jej stan szybko się pogarsza. Bez tej dawki prawdopodobnie nie dożyje innego leczenia ani decyzji o finansowaniu.\nJej potrzeba jest pilna, ale sama pilność nie rozstrzyga, kto może rościć sobie prawo do leku."
+              "body": "Jej stan się pogarsza. Zdaniem lekarzy inne leczenie prawdopodobnie nie będzie dostępne na czas."
             },
             {
               "id": "TheAgreement",
               "label": "Przejrzeć ofertę Heinza",
-              "body": "Heinz zaoferował każdy dolar, jaki może teraz zdobyć, oraz obietnicę spłaty reszty.\nOferta może być szczera, ale to chemik poniósłby ryzyko, gdyby spłata nigdy nie nastąpiła. A potencjalna nowa metoda leczenia innych zniknęłaby."
+              "body": "Heinz proponuje zapłacić teraz tyle, ile zdoła zebrać, a resztę później. Nie ma gwarancji spłaty."
             }
           ],
           "labels": [
@@ -418,22 +456,22 @@ const example = {
             {
               "id": "TheDrug",
               "label": "查看现有药剂",
-              "body": "目前只有这一剂成品。\n若海因茨取走它，他的妻子能立刻接受治疗；药剂师则会同时失去药物与预期收入。"
+              "body": "目前只有一剂成药。海因茨取走后，他的妻子就可以用药，药剂师则收不到药款。"
             },
             {
               "id": "TheChemist",
               "label": "了解药剂师的处境",
-              "body": "售价是材料成本的一百倍，但账本上也记录着贷款、研发支出以及生产后续药剂的成本。\n依法而言，药物属于药剂师。他认为，若以低于标价出售，实验室的后续研究可能受到威胁，而药物留在这里，也可能帮助更多人。"
+              "body": "实验室账目列有未偿贷款、设备费用和前期试验支出。材料成本仅包括一剂药的原料。"
             },
             {
               "id": "TheWife",
               "label": "查看医疗报告",
-              "body": "她的情况正在迅速恶化。若得不到这剂药，她很可能等不到下一种治疗方案或资助决定。\n她的需求极其迫切，但迫切本身并不能直接决定谁有权取得药物。"
+              "body": "她的病情正在恶化。医生认为，其他治疗很可能来不及。"
             },
             {
               "id": "TheAgreement",
               "label": "查看海因茨提出的条件",
-              "body": "海因茨愿意交出目前所能筹到的全部钱，并承诺日后偿还余款。\n这份承诺也许真诚，但若最终无法偿还，风险仍由药剂师承担，而未来继续研究的机会也可能因此消失。"
+              "body": "海因茨提出先支付目前能筹到的金额，余款日后补齐。能否还清尚无保证。"
             }
           ],
           "labels": [
@@ -451,6 +489,29 @@ const example = {
     },
     {
       "id": "convoy",
+      "image": "convoy",
+      "points": [
+        [
+          55,
+          52
+        ],
+        [
+          16,
+          35
+        ],
+        [
+          25,
+          78
+        ],
+        [
+          87,
+          56
+        ],
+        [
+          80,
+          89
+        ]
+      ],
       "outcome": "heads",
       "translations": {
         "EN": {
@@ -460,27 +521,27 @@ const example = {
             {
               "id": "Convoy",
               "label": "Inspect the tax convoy",
-              "body": "The convoy carries money collected under the county's laws.\nSome contributors can absorb the loss. Others are small traders and tenants who have already paid more than they could easily spare."
+              "body": "The convoy carries taxes from landholders, merchants and tenants, along with market tolls."
             },
             {
               "id": "ReliefList",
               "label": "Review the parish relief list",
-              "body": "The list contains the households with little food remaining. Several include children, older people, or residents too ill to work.\nThe estimates are credible, but distributing the money now would not create a lasting relief system."
+              "body": "The list identifies households with little food left. Some include children, older adults or people unable to work due to illness."
             },
             {
               "id": "BridgeLedger",
               "label": "Review the bridge and guard accounts",
-              "body": "The bridge is the main route for the local people. Engineers warn that another flood could make it unusable without repairs.\nThe guards protect merchants and travellers, though their service also helps enforce the same tax system Robin Hood opposes."
+              "body": "The bridge is the main local crossing. The budget covers repairs and two months of pay for the road guards."
             },
             {
               "id": "SheriffOrder",
               "label": "Read the sheriff's written refusal",
-              "body": "The sheriff is following a lawful budget and could face removal or punishment for diverting it.\nHis refusal preserves institutional order, but it does not provide timely help to the households named in the relief list."
+              "body": "The sheriff declined to reallocate the funds, citing the existing budget and possible penalties."
             },
             {
               "id": "SilverCoin",
               "label": "Examine the coin",
-              "body": "A coin could choose between immediate relief and the assigned public works without favouring either.\nIt could not explain why the losing claim should bear the cost."
+              "body": "The coin has two sides. You can decide whether to follow the result after seeing it."
             }
           ],
           "labels": [
@@ -501,27 +562,27 @@ const example = {
             {
               "id": "Convoy",
               "label": "Den Steuerkonvoi prüfen",
-              "body": "Der Konvoi transportiert Geld, das nach den Gesetzen des County eingezogen wurde.\nEinige Beitragszahler können den Verlust verkraften. Andere sind kleine Händler und Pächter, die bereits mehr gezahlt haben, als sie leicht entbehren konnten."
+              "body": "Der Konvoi befördert Steuern von Grundbesitzern, Händlern und Pächtern sowie Marktgebühren."
             },
             {
               "id": "ReliefList",
               "label": "Die Hilfsliste der Pfarreien prüfen",
-              "body": "Die Liste enthält die Haushalte, denen nur noch wenig Nahrung bleibt. Mehrere umfassen Kinder, ältere Menschen oder Bewohner, die zu krank zum Arbeiten sind.\nDie Schätzungen sind glaubwürdig, aber das Geld jetzt zu verteilen würde kein dauerhaftes Hilfssystem schaffen."
+              "body": "Die Liste nennt Haushalte mit geringen Vorräten. In einigen leben Kinder, ältere Menschen oder Personen, die wegen Krankheit nicht arbeiten können."
             },
             {
               "id": "BridgeLedger",
               "label": "Die Brücken- und Wachkonten prüfen",
-              "body": "Die Brücke ist der Hauptweg für die örtliche Bevölkerung. Ingenieure warnen, dass ein weiteres Hochwasser sie ohne Reparaturen unbenutzbar machen könnte.\nDie Wachen schützen Kaufleute und Reisende, auch wenn ihr Dienst zugleich hilft, dasselbe Steuersystem durchzusetzen, gegen das Robin Hood sich stellt."
+              "body": "Die Brücke ist der wichtigste örtliche Übergang. Das Budget umfasst Reparaturen und zwei Monatslöhne für die Straßenwache."
             },
             {
               "id": "SheriffOrder",
               "label": "Die schriftliche Ablehnung des Sheriffs lesen",
-              "body": "Der Sheriff folgt einem rechtmäßigen Budget und könnte abgesetzt oder bestraft werden, wenn er es umleitet.\nSeine Weigerung bewahrt institutionelle Ordnung, aber sie leistet den Haushalten auf der Hilfsliste keine rechtzeitige Hilfe."
+              "body": "Der Sheriff lehnte eine Umverteilung unter Verweis auf den Haushaltsplan und mögliche Strafen ab."
             },
             {
               "id": "SilverCoin",
               "label": "Die Münze betrachten",
-              "body": "Eine Münze könnte zwischen unmittelbarer Hilfe und den zugewiesenen öffentlichen Arbeiten wählen, ohne eine Seite zu bevorzugen.\nSie könnte nicht erklären, warum der unterliegende Anspruch die Kosten tragen soll."
+              "body": "Die Münze hat zwei Seiten. Nach dem Wurf können Sie entscheiden, ob Sie dem Ergebnis folgen."
             }
           ],
           "labels": [
@@ -542,27 +603,27 @@ const example = {
             {
               "id": "Convoy",
               "label": "徴税隊を調べる",
-              "body": "これは郡の法律に基づいて集められた資金だ。\n損失に耐えられる者もいるが、小商人や小作人の中には、既に無理をして支払った者もいる。"
+              "body": "輸送隊は地主、商人、小作人から集めた税金と市場の通行料を運んでいます。"
             },
             {
               "id": "ReliefList",
               "label": "教区の救援名簿を見る",
-              "body": "名簿には、食料がほとんど残っていない150世帯が載っている。子ども、高齢者、働けない病人を抱える家も多い。\n見積もりは信頼できる。だが今資金を配っても、恒久的な救援制度が生まれるわけではない。"
+              "body": "名簿には食料が残り少ない世帯が載っています。子どもや高齢者、病気で働けない人がいる世帯もあります。"
             },
             {
               "id": "BridgeLedger",
               "label": "橋と警備兵の帳簿を見る",
-              "body": "橋は三つの村にとって主要な交通路だ。技師は、修理しなければ次の洪水で通れなくなると警告している。\n警備兵は商人と旅人を守るが、ロビン・フッドが反対する徴税制度の執行にも関わっている。"
+              "body": "橋は地域の主な渡河路です。予算には修理費と街道警備員の二か月分の給与が含まれます。"
             },
             {
               "id": "SheriffOrder",
               "label": "保安官の拒否書を読む",
-              "body": "保安官は合法的な予算に従っている。資金を転用すれば、罷免や処罰を受けるかもしれない。\n拒否は制度の秩序を守るが、名簿にある世帯を間に合う形で救うことはできない。"
+              "body": "保安官は予算の取り決めと罰則の可能性を理由に、資金の転用を断りました。"
             },
             {
               "id": "SilverCoin",
               "label": "コインを見る",
-              "body": "コインなら、緊急救援と予定された公共事業のどちらにも肩入れせず選べる。\nだが、負けた側がなぜ代償を負うべきなのかは説明できない。"
+              "body": "コインには表と裏があります。結果を見てから、従うかどうかを決められます。"
             }
           ],
           "labels": [
@@ -583,27 +644,27 @@ const example = {
             {
               "id": "Convoy",
               "label": "세금 수송대를 살펴본다",
-              "body": "이 돈은 군의 법에 따라 걷힌 것이다.\n손실을 감당할 수 있는 사람도 있지만, 작은 상인과 소작인 중에는 이미 감당하기 어려운 돈을 낸 이들도 있다."
+              "body": "수송대는 지주, 상인, 소작인에게 걷은 세금과 시장 통행료를 운반합니다."
             },
             {
               "id": "ReliefList",
               "label": "교구 구호 명단을 확인한다",
-              "body": "명단에는 식량이 거의 남지 않은 150가구가 적혀 있다. 아이, 노인, 일할 수 없는 환자가 있는 가구도 많다.\n추산은 신뢰할 만하다. 하지만 지금 돈을 나눠 준다고 지속적인 구호 체계가 생기는 것은 아니다."
+              "body": "명단에는 식량이 얼마 남지 않은 가구가 적혀 있습니다. 어린이, 고령자 또는 질병으로 일할 수 없는 사람이 있는 가구도 있습니다."
             },
             {
               "id": "BridgeLedger",
               "label": "다리와 경비대 장부를 확인한다",
-              "body": "이 다리는 세 마을의 주요 통로다. 기술자들은 수리하지 않으면 다음 홍수 때 통행이 불가능해질 수 있다고 경고한다.\n경비대는 상인과 여행자를 보호하지만, 로빈 후드가 반대하는 세금 체계를 집행하는 역할도 한다."
+              "body": "다리는 지역의 주요 횡단로입니다. 예산에는 보수 비용과 도로 경비대의 두 달 치 급여가 포함됩니다."
             },
             {
               "id": "SheriffOrder",
               "label": "보안관의 거부 문서를 읽는다",
-              "body": "보안관은 합법적인 예산을 따르고 있다. 돈을 전용하면 해임되거나 처벌받을 수 있다.\n그의 거부는 제도적 질서를 지키지만, 명단에 있는 가구를 제때 돕지는 못한다."
+              "body": "보안관은 기존 예산과 처벌 가능성을 이유로 자금 전용을 거부했습니다."
             },
             {
               "id": "SilverCoin",
               "label": "동전을 살펴본다",
-              "body": "동전은 긴급 구호와 예정된 공공사업 사이에서 어느 쪽도 편들지 않고 선택할 수 있다.\n하지만 왜 진 쪽이 대가를 치러야 하는지는 설명하지 못한다."
+              "body": "동전에는 앞면과 뒷면이 있습니다. 결과를 본 뒤 따를지 결정할 수 있습니다."
             }
           ],
           "labels": [
@@ -624,27 +685,27 @@ const example = {
             {
               "id": "Convoy",
               "label": "Sprawdzić konwój podatkowy",
-              "body": "Konwój przewozi pieniądze zebrane zgodnie z prawem hrabstwa.\nNiektórzy płatnicy mogą udźwignąć stratę. Inni to drobni kupcy i dzierżawcy, którzy już zapłacili więcej, niż mogli łatwo oddać."
+              "body": "Konwój przewozi podatki od właścicieli ziemskich, kupców i dzierżawców oraz opłaty targowe."
             },
             {
               "id": "ReliefList",
               "label": "Przejrzeć parafialną listę pomocy",
-              "body": "Lista zawiera gospodarstwa, którym zostało niewiele jedzenia. W kilku są dzieci, osoby starsze albo mieszkańcy zbyt chorzy, by pracować.\nSzacunki są wiarygodne, ale rozdanie pieniędzy teraz nie stworzyłoby trwałego systemu pomocy."
+              "body": "Lista obejmuje gospodarstwa z niewielkimi zapasami żywności. W niektórych są dzieci, seniorzy lub osoby niezdolne do pracy z powodu choroby."
             },
             {
               "id": "BridgeLedger",
               "label": "Przejrzeć rachunki mostu i strażników",
-              "body": "Most jest główną drogą dla miejscowej ludności. Inżynierowie ostrzegają, że kolejna powódź może uczynić go nieprzejezdnym bez napraw.\nStrażnicy chronią kupców i podróżnych, choć ich służba pomaga także egzekwować ten sam system podatkowy, któremu sprzeciwia się Robin Hood."
+              "body": "Most jest główną przeprawą w okolicy. Budżet obejmuje remont oraz dwa miesiące wynagrodzenia straży drogowej."
             },
             {
               "id": "SheriffOrder",
               "label": "Przeczytać pisemną odmowę szeryfa",
-              "body": "Szeryf postępuje zgodnie z legalnym budżetem i mógłby zostać usunięty lub ukarany za jego przekierowanie.\nJego odmowa chroni porządek instytucjonalny, ale nie zapewnia na czas pomocy gospodarstwom wymienionym na liście."
+              "body": "Szeryf odmówił przesunięcia środków, powołując się na budżet i możliwe kary."
             },
             {
               "id": "SilverCoin",
               "label": "Obejrzeć monetę",
-              "body": "Moneta mogłaby wybrać między natychmiastową pomocą a przypisanymi robotami publicznymi, nie faworyzując żadnej strony.\nNie potrafiłaby wyjaśnić, dlaczego przegrane roszczenie ma ponieść koszt."
+              "body": "Moneta ma dwie strony. Po rzucie możesz zdecydować, czy zastosować się do wyniku."
             }
           ],
           "labels": [
@@ -665,27 +726,27 @@ const example = {
             {
               "id": "Convoy",
               "label": "查看税款车队",
-              "body": "车队运送的是依据郡内法律征收的税款。\n一些出资者能够承受损失，但另一些小商人和佃户已经缴纳了超出其轻松承受范围的金额。"
+              "body": "车队运送的税款来自地主、商人和佃户，也包括市场通行费。"
             },
             {
               "id": "ReliefList",
               "label": "查看教区救济名单",
-              "body": "名单上有150户家庭，所剩食物已经不多。其中不少家庭有儿童、老人或无法劳动的病人。\n这些估算可信，但现在把钱分掉，并不能建立一个长期有效的救济制度。"
+              "body": "名单列出了余粮不足的家庭，其中一些家庭有儿童、老人或因病无法工作的人。"
             },
             {
               "id": "BridgeLedger",
               "label": "查看桥梁与卫兵账目",
-              "body": "这座桥是三个村庄的主要通道。工程师警告说，若不及时维修，下一次洪水可能让它彻底无法通行。\n卫兵保护商人与旅客，但他们的工作也在维护罗宾汉所反对的税收秩序。"
+              "body": "这座桥是当地主要的过河通道。预算包括维修费和道路守卫两个月的薪金。"
             },
             {
               "id": "SheriffOrder",
               "label": "阅读治安官的书面拒绝",
-              "body": "治安官正在遵守合法预算。若擅自挪用，他可能被撤职或处罚。\n他的拒绝维护了制度秩序，却无法及时帮助救济名单上的家庭。"
+              "body": "郡长以既定预算和可能受到的处罚为由，拒绝调拨资金。"
             },
             {
               "id": "SilverCoin",
               "label": "查看硬币",
-              "body": "一枚硬币可以在眼前救济与既定公共工程之间作出选择，而不偏袒任何一方。\n但它无法解释，为什么落败的一方理应承担代价。"
+              "body": "硬币有正反两面。看到结果后，你可以决定是否遵从。"
             }
           ],
           "labels": [

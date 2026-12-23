@@ -151,6 +151,15 @@ public class TelemetryManager : MonoBehaviour
         LogEvent("session_start", "desktop");
     }
 
+    public void RecordLoad(int slot)
+    {
+        if (sealedRun)
+        {
+            BeginRun(SubjectProfileService.LoadProfile(StoragePaths.CurrentProfileId, true));
+        }
+        LogEvent("load_game", $"slot_{slot}");
+    }
+
     public void BeginTrial(string scene, string asset)
     {
         if (trial != "") LogEvent("trial_end", trial);
@@ -197,12 +206,13 @@ public class TelemetryManager : MonoBehaviour
 
     public void UpdateSubjectProfile(SubjectProfileData profile)
     {
-        if (profile == null || sealedRun)
+        if (profile == null)
         {
             return;
         }
 
         RefreshForCurrentProfile();
+        if (sealedRun) return;
         _payload.profile.subject_id = profile.subjectId;
         _payload.profile.native_language = profile.nativeLanguage;
         _payload.profile.is_multilingual = profile.isMultilingual;
@@ -270,12 +280,15 @@ public class TelemetryManager : MonoBehaviour
         }
 
         _payload.current_session.session_end = DateTime.UtcNow.ToString("o");
-        SaveToLocal();
-
         _payload.current_session.status = "complete";
         sealedRun = true;
         SaveToLocal();
         if (!enableStudyUpload) return;
+        if (_payload.current_session.events.Exists(e => e.event_type == "load_game"))
+        {
+            Debug.LogWarning("[Telemetry] Resumed desktop session retained for local review only.");
+            return;
+        }
 
         string anonymousInstallId = _payload.profile.user_uuid;
         string subjectId = _payload.profile.subject_id;

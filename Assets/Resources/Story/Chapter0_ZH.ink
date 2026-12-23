@@ -11,24 +11,22 @@
 
 + #id:Lever [查看拉杆]
     #speaker: Participant
-    机械结构很简单：只需一个动作，就会改变由谁承担危险。
-    拉动它，意味着我主动改变路线；不拉，则是任由既有进程继续。
+    拉杆控制道岔，无法让电车停下。
     -> trolley_hub
 
 + #id:TheFive [查看五名工人]
     #speaker: Participant
-    五个人被困在主轨上。就眼前而言，他们每个人求生的权利，都与支轨上的那个人同样重要。
+    五名工人在主轨上，来不及撤离。
     -> trolley_hub
 
 + #id:TheOne [查看支轨上的工人]
     #speaker: Participant
-    一个人站在支轨上，目前并不在电车的行进路线上。
-    若让电车转向，我便是为了救下五人，而把危险加诸于他。
+    一名工人站在支轨上。只有拉动拉杆，电车才会驶入支轨。
     -> trolley_hub
 
 + #id:SilverCoin [查看硬币]
     #speaker: Participant
-    看起来只是一枚再普通不过的硬币。
+    硬币有正反两面。看到结果后，你可以决定是否遵从。
     -> trolley_hub
 
 * [拉动拉杆，让电车转向]

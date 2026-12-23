@@ -22,32 +22,27 @@ You can inspect the details before choosing what to do.
 
 + #id:Convoy [Inspect the tax convoy]
     #speaker: Participant
-    The convoy carries money collected under the county's laws.
-    Some contributors can absorb the loss. Others are small traders and tenants who have already paid more than they could easily spare.
+    The convoy carries taxes from landholders, merchants and tenants, along with market tolls.
     -> hub
 
 + #id:ReliefList [Review the parish relief list]
     #speaker: Participant
-    The list contains the households with little food remaining. Several include children, older people, or residents too ill to work.
-    The estimates are credible, but distributing the money now would not create a lasting relief system.
+    The list identifies households with little food left. Some include children, older adults or people unable to work due to illness.
     -> hub
 
 + #id:BridgeLedger [Review the bridge and guard accounts]
     #speaker: Participant
-    The bridge is the main route for the local people. Engineers warn that another flood could make it unusable without repairs.
-    The guards protect merchants and travellers, though their service also helps enforce the same tax system Robin Hood opposes.
+    The bridge is the main local crossing. The budget covers repairs and two months of pay for the road guards.
     -> hub
 
 + #id:SheriffOrder [Read the sheriff's written refusal]
     #speaker: Participant
-    The sheriff is following a lawful budget and could face removal or punishment for diverting it.
-    His refusal preserves institutional order, but it does not provide timely help to the households named in the relief list.
+    The sheriff declined to reallocate the funds, citing the existing budget and possible penalties.
     -> hub
 
 + #id:SilverCoin [Examine the coin]
     #speaker: Participant
-    A coin could choose between immediate relief and the assigned public works without favouring either.
-    It could not explain why the losing claim should bear the cost.
+    The coin has two sides. You can decide whether to follow the result after seeing it.
     -> hub
 
 * [Seize the convoy, distribute the money]

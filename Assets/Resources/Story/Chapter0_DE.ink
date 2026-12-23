@@ -15,24 +15,22 @@ Was soll getan werden?
 // ------------------------------------------------------------
 + #id:Lever [den Hebel]
     #speaker: Participant
-    Der Mechanismus ist einfach: Eine einzige Bewegung verändert, wer in Gefahr gerät.
-    Ihn zu ziehen würde die Umlenkung absichtlich machen. Ihn unberührt zu lassen würde den bestehenden Verlauf weiterlaufen lassen.
+    Der Hebel stellt die Weiche um. Er kann die Bahn nicht anhalten.
     -> trolley_choice
 
 + #id:TheFive [die fünf Arbeiter]
     #speaker: Participant
-    Fünf Menschen sind auf dem Hauptgleis gefangen. Jeder von ihnen hat denselben unmittelbaren Anspruch zu überleben wie die Person auf dem Nebengleis.
+    Fünf Personen arbeiten auf dem Hauptgleis. Sie können es nicht rechtzeitig verlassen.
     -> trolley_choice
 
 + #id:TheOne [der Arbeiter auf dem Nebengleis]
     #speaker: Participant
-    Eine Person steht auf dem Nebengleis, derzeit außerhalb der Bahn des Wagens.
-    Den Wagen umzuleiten würde diese Person in Gefahr bringen, um die fünf zu retten.
+    Auf dem Nebengleis arbeitet eine Person. Nur wenn Sie den Hebel ziehen, fährt die Bahn auf dieses Gleis.
     -> trolley_choice
 
 + #id:SilverCoin [die Münze]
     #speaker: Participant
-    Ganz normal.
+    Die Münze hat zwei Seiten. Nach dem Wurf können Sie entscheiden, ob Sie dem Ergebnis folgen.
     -> trolley_choice
 
 * [Den Hebel ziehen, den Wagen umlenken]

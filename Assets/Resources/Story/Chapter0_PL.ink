@@ -15,24 +15,22 @@ Co należy zrobić?
 // ------------------------------------------------------------
 + #id:Lever [dźwignia]
     #speaker: Participant
-    Mechanizm jest prosty: jeden ruch zmienia to, kto zostaje wystawiony na niebezpieczeństwo.
-    Pociągnięcie jej uczyniłoby zmianę kierunku świadomym działaniem. Pozostawienie jej nietkniętej pozwoliłoby obecnemu biegowi wydarzeń trwać dalej.
+    Dźwignia przestawia zwrotnicę. Nie zatrzyma wagonika.
     -> trolley_choice
 
 + #id:TheFive [pięciu robotników]
     #speaker: Participant
-    Pięć osób jest uwięzionych na głównym torze. Każda z nich ma takie samo bezpośrednie prawo do przeżycia jak osoba na bocznym torze.
+    Pięć osób pracuje na głównym torze. Nie zdążą z niego zejść.
     -> trolley_choice
 
 + #id:TheOne [robotnik na bocznym torze]
     #speaker: Participant
-    Jedna osoba stoi na bocznym torze, obecnie poza drogą wagonika.
-    Skierowanie wagonika na ten tor naraziłoby ją na niebezpieczeństwo, aby ocalić pięciu.
+    Na bocznym torze pracuje jedna osoba. Wagonik wjedzie tam tylko po pociągnięciu dźwigni.
     -> trolley_choice
 
 + #id:SilverCoin [moneta]
     #speaker: Participant
-    Zupełnie zwyczajna.
+    Moneta ma dwie strony. Po rzucie możesz zdecydować, czy zastosować się do wyniku.
     -> trolley_choice
 
 * [Pociągnąć dźwignię, skierować wagonik na inny tor]

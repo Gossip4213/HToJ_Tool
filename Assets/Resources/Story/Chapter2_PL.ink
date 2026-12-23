@@ -22,32 +22,27 @@ Przed podjęciem decyzji możesz sprawdzić dodatkowe informacje.
 
 + #id:Convoy [Sprawdzić konwój podatkowy]
     #speaker: Participant
-    Konwój przewozi pieniądze zebrane zgodnie z prawem hrabstwa.
-    Niektórzy płatnicy mogą udźwignąć stratę. Inni to drobni kupcy i dzierżawcy, którzy już zapłacili więcej, niż mogli łatwo oddać.
+    Konwój przewozi podatki od właścicieli ziemskich, kupców i dzierżawców oraz opłaty targowe.
     -> hub
 
 + #id:ReliefList [Przejrzeć parafialną listę pomocy]
     #speaker: Participant
-    Lista zawiera gospodarstwa, którym zostało niewiele jedzenia. W kilku są dzieci, osoby starsze albo mieszkańcy zbyt chorzy, by pracować.
-    Szacunki są wiarygodne, ale rozdanie pieniędzy teraz nie stworzyłoby trwałego systemu pomocy.
+    Lista obejmuje gospodarstwa z niewielkimi zapasami żywności. W niektórych są dzieci, seniorzy lub osoby niezdolne do pracy z powodu choroby.
     -> hub
 
 + #id:BridgeLedger [Przejrzeć rachunki mostu i strażników]
     #speaker: Participant
-    Most jest główną drogą dla miejscowej ludności. Inżynierowie ostrzegają, że kolejna powódź może uczynić go nieprzejezdnym bez napraw.
-    Strażnicy chronią kupców i podróżnych, choć ich służba pomaga także egzekwować ten sam system podatkowy, któremu sprzeciwia się Robin Hood.
+    Most jest główną przeprawą w okolicy. Budżet obejmuje remont oraz dwa miesiące wynagrodzenia straży drogowej.
     -> hub
 
 + #id:SheriffOrder [Przeczytać pisemną odmowę szeryfa]
     #speaker: Participant
-    Szeryf postępuje zgodnie z legalnym budżetem i mógłby zostać usunięty lub ukarany za jego przekierowanie.
-    Jego odmowa chroni porządek instytucjonalny, ale nie zapewnia na czas pomocy gospodarstwom wymienionym na liście.
+    Szeryf odmówił przesunięcia środków, powołując się na budżet i możliwe kary.
     -> hub
 
 + #id:SilverCoin [Obejrzeć monetę]
     #speaker: Participant
-    Moneta mogłaby wybrać między natychmiastową pomocą a przypisanymi robotami publicznymi, nie faworyzując żadnej strony.
-    Nie potrafiłaby wyjaśnić, dlaczego przegrane roszczenie ma ponieść koszt.
+    Moneta ma dwie strony. Po rzucie możesz zdecydować, czy zastosować się do wyniku.
     -> hub
 
 * [Przejąć konwój, rozdzielić pieniądze]

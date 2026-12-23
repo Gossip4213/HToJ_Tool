@@ -22,32 +22,27 @@ Sie können vor Ihrer Entscheidung weitere Informationen ansehen.
 
 + #id:Convoy [Den Steuerkonvoi prüfen]
     #speaker: Participant
-    Der Konvoi transportiert Geld, das nach den Gesetzen des County eingezogen wurde.
-    Einige Beitragszahler können den Verlust verkraften. Andere sind kleine Händler und Pächter, die bereits mehr gezahlt haben, als sie leicht entbehren konnten.
+    Der Konvoi befördert Steuern von Grundbesitzern, Händlern und Pächtern sowie Marktgebühren.
     -> hub
 
 + #id:ReliefList [Die Hilfsliste der Pfarreien prüfen]
     #speaker: Participant
-    Die Liste enthält die Haushalte, denen nur noch wenig Nahrung bleibt. Mehrere umfassen Kinder, ältere Menschen oder Bewohner, die zu krank zum Arbeiten sind.
-    Die Schätzungen sind glaubwürdig, aber das Geld jetzt zu verteilen würde kein dauerhaftes Hilfssystem schaffen.
+    Die Liste nennt Haushalte mit geringen Vorräten. In einigen leben Kinder, ältere Menschen oder Personen, die wegen Krankheit nicht arbeiten können.
     -> hub
 
 + #id:BridgeLedger [Die Brücken- und Wachkonten prüfen]
     #speaker: Participant
-    Die Brücke ist der Hauptweg für die örtliche Bevölkerung. Ingenieure warnen, dass ein weiteres Hochwasser sie ohne Reparaturen unbenutzbar machen könnte.
-    Die Wachen schützen Kaufleute und Reisende, auch wenn ihr Dienst zugleich hilft, dasselbe Steuersystem durchzusetzen, gegen das Robin Hood sich stellt.
+    Die Brücke ist der wichtigste örtliche Übergang. Das Budget umfasst Reparaturen und zwei Monatslöhne für die Straßenwache.
     -> hub
 
 + #id:SheriffOrder [Die schriftliche Ablehnung des Sheriffs lesen]
     #speaker: Participant
-    Der Sheriff folgt einem rechtmäßigen Budget und könnte abgesetzt oder bestraft werden, wenn er es umleitet.
-    Seine Weigerung bewahrt institutionelle Ordnung, aber sie leistet den Haushalten auf der Hilfsliste keine rechtzeitige Hilfe.
+    Der Sheriff lehnte eine Umverteilung unter Verweis auf den Haushaltsplan und mögliche Strafen ab.
     -> hub
 
 + #id:SilverCoin [Die Münze betrachten]
     #speaker: Participant
-    Eine Münze könnte zwischen unmittelbarer Hilfe und den zugewiesenen öffentlichen Arbeiten wählen, ohne eine Seite zu bevorzugen.
-    Sie könnte nicht erklären, warum der unterliegende Anspruch die Kosten tragen soll.
+    Die Münze hat zwei Seiten. Nach dem Wurf können Sie entscheiden, ob Sie dem Ergebnis folgen.
     -> hub
 
 * [Den Konvoi überfallen, das Geld verteilen]

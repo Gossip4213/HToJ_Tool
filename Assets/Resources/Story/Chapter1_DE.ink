@@ -18,26 +18,22 @@ Sie können vor Ihrer Entscheidung weitere Informationen ansehen.
 
 + #id:TheDrug [Die verfügbare Dosis prüfen]
     #speaker: Participant
-    Es gibt nur eine fertige Dosis.
-    Wenn Heinz sie nimmt, erhält seine Frau sofort die Behandlung. Der Chemiker verliert sowohl die Medizin als auch die Zahlung, die er dafür erwartet hat.
+    Es gibt eine fertige Dosis. Nimmt Heinz sie mit, steht sie seiner Frau zur Verfügung und der Chemiker erhält keine Zahlung.
     -> hub
 
 + #id:TheChemist [Die Position des Chemikers prüfen]
     #speaker: Participant
-    Der Preis beträgt das Hundertfache der Materialkosten, aber das Kontobuch zeigt auch Darlehen, Forschungsausgaben und die Kosten für die Herstellung künftiger Dosen.
-    Der Chemiker besitzt das Medikament nach dem Gesetz und argumentiert, dass ein Verkauf unter dem verlangten Preis die Arbeit des Labors gefährden könnte. Außerdem könnte dies eine Chance sein, mehr Medikamente herzustellen, wenn es hier bleibt.
+    Die Laborbücher weisen offene Kredite, Geräte und frühere Versuche aus. Die Materialkosten umfassen nur die Zutaten einer Dosis.
     -> hub
 
 + #id:TheWife [Den medizinischen Bericht prüfen]
     #speaker: Participant
-    Ihr Zustand verschlechtert sich rasch. Ohne diese Dosis wird sie wahrscheinlich nicht lange genug leben, um eine andere Behandlung oder eine Finanzierungsentscheidung zu erreichen.
-    Ihr Bedarf ist dringend, aber Dringlichkeit allein entscheidet nicht, wer Anspruch auf das Medikament erheben darf.
+    Ihr Zustand verschlechtert sich. Nach ärztlicher Einschätzung käme eine andere Behandlung wahrscheinlich zu spät.
     -> hub
 
 + #id:TheAgreement [Heinz' Angebot prüfen]
     #speaker: Participant
-    Heinz hat jeden Dollar angeboten, den er jetzt aufbringen kann, sowie das Versprechen, den Rest später zurückzuzahlen.
-    Das Angebot mag aufrichtig sein, aber der Chemiker würde das Risiko tragen, falls die Rückzahlung nie erfolgt. Und die mögliche neue Heilmethode für andere würde verschwinden.
+    Heinz hat angeboten, jetzt zu zahlen, was er aufbringen kann, und den Rest später. Eine Rückzahlung ist nicht garantiert.
     -> hub
 
 * [Das Medikament für seine Frau nehmen]
