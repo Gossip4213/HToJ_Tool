@@ -2,9 +2,9 @@
 
 ## Five-minute walkthrough
 
-1. Open **HToJ-Studio.html** locally in Chrome or Edge. Alternatively, start the [local server](../README.md). **Designer** opens the three-case example. Select a case on the left, edit the text in the middle and inspect the participant view on the right. On small screens the preview sits below the editor.
+1. Open **HToJ-Studio.html** locally in Chrome or Edge. Alternatively, start the [local server](../README.md). **Designer** opens the three-case example. Select a case on the left, edit the text in the middle and use the layout on the right to place investigation markers. Choose **▶ Play case** for the full participant presentation. On small screens the preview sits below the editor.
 2. Choose **Run study**. Select the participant's native language. Select at least one additional language to reveal the dynamic option. Enable it and tick only the languages acceptable for the cases. For a predictable demonstration, choose English as native and German as the only allowed case language.
-3. Read the local data notice and acknowledge the demo agreement. Select a numbered marker or its text equivalent to reveal information. Try the coin, then accept or reject the result. Complete the three cases. **Inspect results** takes the current run directly to Analysis. **Save results** writes a JSON file.
+3. Read the local data notice and acknowledge the demo agreement. Click a line or press Space to reveal it, then advance. When dialogue ends, use a diamond marker or Explore to investigate. History and pause are in the upper right. Try the coin, then accept or reject the result. Complete the three cases. **Inspect results** takes the current run directly to Analysis. **Save results** writes a JSON file.
 4. In **Analysis**, inspect **Trials** for the final decisions and **Events** for the sequence. **Issues** shows exclusions to consider. **Try simulated data** replaces the view with a reproducible example of 100 artificial profiles and 300 trials. It does not submit responses.
 5. Return to **Designer**. **Export .htoj** saves editable study content. **Participant HTML** creates one file containing the current study, its renderer and artwork. Open the exported file independently to check it. Study files and HTML contain the decision logic and fixed outcomes. They are unsuitable for concealing the design from a technically curious participant.
 
@@ -16,7 +16,12 @@ Open **Study settings → New blank study**. Assign a stable ID and a version, t
 - **Illustration** selects one of the three existing scenes or removes the image. Upload a PNG, JPEG or WebP under 1.5 MB to use your own. Drag the numbered circles in the preview to reposition them. The same coordinates apply to all language variants. Check for visual occlusion. Without an image, participants can still open the text buttons.
 - **Scripted coin** adds a third initial choice. Heads maps to A and tails to B. Write the fixed rule, result and follow-up labels. The first follow-up always accepts the result. The second rejects it. Check the **Coin follow-up** preview. Changing the outcome setting does not rewrite your prose.
 - **Translation** starts an English copy for a missing language. Replace the text and mark the translation complete. The software checks structure, not semantic equivalence. Review with fluent speakers. English is required for fallback.
-- **Host portrait** controls the existing illustration on the introduction and closing screens. No fictional character biography is needed.
+- **Show portraits** switches character art on or off throughout the study. **Portrait library** supports a base and an alternate PNG or WebP for each of five roles. Use a transparent background where possible.
+- **Scene direction & sound** controls opening role, side, music, transition and speed. Each non-empty line is one beat. Expand its row to override the speaker, portrait, position, delay, illustration, track or effect. A zero delay shows a full line. The alternate portrait falls back to the base slot. Music changes persist within the case. Set the number of final situation lines to repeat after inspections, or use zero to return directly. Review line settings after editing line order.
+- **▶ Preview line** isolates one cue, starting from the scene music. **▶ Play case** tests cue order, investigation, decision and outcome in the currently selected translation. Both are rehearsals with no saved responses. For a full test with records, use **Run study**.
+- **Study opening & ending** controls the localized welcome and closing. Use the language selector to edit each version. Empty fields skip these screens. They use the interface language. Check any stated case count after adding cases or routes.
+- **Outcome dialogue & routing** sets a localized acknowledgement and a shared destination for each final choice. Routes can go to the next case, a later case or the end. Recheck them after reordering or renaming cases. A single-case rehearsal always returns to Designer. Test the entire route via **Run study**.
+- With a multi-line coin script the animation plays after the first line. With a single line it plays before the line. Check the rule, result, follow-up labels and both final paths together.
 
 Studio keeps one working draft in browser storage. Export a package before switching projects, closing an incomplete draft, or replacing an example. Large custom images can exhaust local storage. If a draft fails validation on reopening, use the last valid export. The browser participant view at `?run` can load a package with its **.htoj** button. After reloading a custom run, reimport that exact file before resuming. The exported participant HTML already contains the study.
 
@@ -38,7 +43,7 @@ A and B are local option positions. They do not encode a common moral scale.
 
 **Self-contained file.** Completed results stay in the browser until the participant saves and transfers the JSON file. Use **Import CSV / JSON** to read one or several files. There is no automatic upload from portable files. The browser holds a single resume slot per study ID, version and mode. Save results before starting again. Delete the local record on a shared machine. A resumed run restores the last decision stage and language assignment. The screen timer restarts and an interruption is flagged.
 
-**Same-computer pilot.** Run the following from the repository root. Choose a new database file in an approved private location outside the project.
+**Same-computer pilot.** Install dependencies once with `npm ci --prefix Studio` from the repository root, then run the following. Choose a new database file in an approved private location outside the project.
 
 ```sh
 python Studio/serve.py --collect ../pilot.sqlite

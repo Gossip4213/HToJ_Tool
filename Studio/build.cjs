@@ -5,9 +5,10 @@ const fs = require('node:fs'),
 const study = {
   format: 'htoj-2',
   id: 'three-dilemmas',
-  version: '2.0',
+  version: '2.1',
   title: 'Decisions in context',
   host: true,
+  interludes: {},
   cases: [],
 };
 const titles = {
@@ -53,16 +54,25 @@ function extract(json, i, lang) {
   const s = fresh(),
     prompt = read(s),
     details = [];
+  let replay, aftera, afterb;
   const labels = s.currentChoices.filter((x) => !x.tags?.length).map((x) => x.text);
   assert.equal(labels.length, 3);
   for (const x of s.currentChoices.filter((x) => x.tags?.length)) {
     const t = fresh();
     read(t);
     t.ChooseChoiceIndex(x.index);
-    const body = read(t)
-      .split('\n')
-      .filter((line) => !prompt.split('\n').includes(line))
-      .join('\n');
+    const rows = read(t).split('\n');
+    const intro = prompt.split('\n');
+    let count = 0;
+    while (
+      count < rows.length - 1 &&
+      count < intro.length &&
+      rows.at(-count - 1) === intro.at(-count - 1)
+    )
+      count++;
+    if (replay !== undefined) assert.equal(count, replay);
+    replay = count;
+    const body = rows.slice(0, rows.length - count).join('\n');
     assert(body);
     assert(t.currentChoices.length >= 3);
     details.push({ id: x.tags[0].split(':')[1], label: x.text, body });
@@ -71,10 +81,15 @@ function extract(json, i, lang) {
   for (const path of [[0], [1], [2, 0], [2, 1]]) {
     const t = fresh();
     read(t);
+    let end;
     for (const idx of path) {
       t.ChooseChoiceIndex(t.currentChoices.filter((x) => !x.tags?.length)[idx].index);
-      read(t);
+      end = read(t);
     }
+    if (path.length === 1) {
+      if (path[0]) afterb = end;
+      else aftera = end;
+    } else assert.equal(end, (i === 2) === (path[1] === 0) ? aftera : afterb);
     assert.equal(t.currentChoices.length, 0);
     assert(t.currentTags.some((tag) => tag.startsWith('load_scene:')));
   }
@@ -83,7 +98,7 @@ function extract(json, i, lang) {
     follow = s.currentChoices.map((x) => x.text);
   assert.equal(follow.length, 2);
   assert(!/ambrose|安布罗斯|アンブローズ|앰브로즈|sera\b/i.test(prompt));
-  return { title: titles[lang][i], prompt, details, labels, coin, follow };
+  return { title: titles[lang][i], prompt, details, replay, labels, coin, follow, aftera, afterb };
 }
 for (const dir of ['../Assets/Story', '../Assets/Resources/Story']) {
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.ink'))) {
@@ -91,12 +106,23 @@ for (const dir of ['../Assets/Story', '../Assets/Resources/Story']) {
       lang = f.slice(-6, -4);
     const json = new Compiler(fs.readFileSync(file, 'utf8')).Compile().ToJson();
     fs.writeFileSync(file.replace(/ink$/, 'json'), json + '\n');
+    if (/^(Prologue|Test_Ending_)/.test(f)) {
+      study.interludes[lang] ??= {};
+      study.interludes[lang][f.startsWith('Prologue') ? 'intro' : 'ending'] = read(new Story(json));
+    }
     if (!f.startsWith('Chapter')) continue;
     const i = Number(f[7]);
     study.cases[i] ??= {
       id: codes[i],
       image: codes[i],
       points: maps[i],
+      direction: {
+        music: codes[i],
+        transition: 'dissolve',
+        speed: 20,
+        speaker: 'host',
+        position: 'right',
+      },
       outcome: i === 2 ? 'heads' : 'tails',
       translations: {},
     };

@@ -1,17 +1,32 @@
-"""Build a portable, offline Studio from the checked-in Web client and art."""
+"""Assemble a file:// Studio with original Unity assets and a pinned Ink runtime."""
 from pathlib import Path
 import base64
+import re
 import sys
 
-base = Path(__file__).parent
-html = (base/'index.html').read_text(encoding='utf-8')
-html = html.replace('<link rel="stylesheet" href="style.css">','<style>'+(base/'style.css').read_text(encoding='utf-8')+'</style>')
-for file in ('core','example','app'):
-    js = (base/(file+'.js')).read_text(encoding='utf-8')
-    if file=='app':
-        for asset in ['Characters/Sera/Sera_test.png','Pic/Trolley.png','Pic/Drug.png','Pic/robin_hood.png']:
-            name = '../Assets/Main/Art/'+asset
-            js = js.replace(name, 'data:image/png;base64,'+base64.b64encode((base/name).read_bytes()).decode())
-    assert '</script' not in js.lower()
-    html = html.replace(f'<script src="{file}.js"></script>',f'<script id="portable-{file}">'+js+'</script>')
-Path(sys.argv[1]).write_text(html, encoding='utf-8')
+base = Path(__file__).resolve().parent
+def read(path):
+    return (base/path).read_text(encoding='utf-8')
+def runtime():
+    license = read('node_modules/inkjs/LICENSE.md')
+    js = read('node_modules/inkjs/dist/ink-full.js').split('//# sourceMappingURL')[0]
+    return '/*\n'+license+'\n*/\n'+js
+def paths():
+    return sorted(set(re.findall(r"\.\./Assets/Main/Art/[^'\"]+?\.(?:png|mp3)", read('media.js')+read('app.js'))))
+def render():
+    html = read('index.html')
+    for name in ['style','stage']:
+        html=html.replace(f'<link rel="stylesheet" href="{name}.css">','<style>'+read(name+'.css')+'</style>')
+    for name in ('ink','core','example','media','stage','app'):
+        js=runtime() if name=='ink' else read(name+'.js')
+        if name in ('media','app'):
+            for path in paths():
+                if path not in js: continue
+                mime='audio/mpeg' if path.endswith('.mp3') else 'image/png'
+                js=js.replace(path,'data:'+mime+';base64,'+base64.b64encode((base/path).read_bytes()).decode())
+        assert '</script' not in js.lower()
+        html=html.replace(f'<script src="{name}.js"></script>',f'<script id="portable-{name}">'+js+'</script>')
+    return html
+
+if __name__=='__main__':
+    Path(sys.argv[1]).write_text(render(), encoding='utf-8')

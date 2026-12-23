@@ -1,6 +1,7 @@
 """Run against an empty pilot inbox. See README. Local traffic only."""
 import json
 import os
+from playback import advance, flip, choose
 import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -9,7 +10,7 @@ base=os.environ.get('STUDIO_URL','http://127.0.0.1:8765/Studio/')
 with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     b=pw.chromium.launch(executable_path=os.getenv('CHROME','/usr/bin/chromium'),args=['--no-sandbox'])
     p=b.new_page(viewport={'width':1350,'height':860})
-    p.set_default_timeout(9000)
+    p.set_default_timeout(20000)
     errors=[]
     p.on('pageerror',lambda e:(errors.append(str(e)),print(e)))
     p.on('dialog',lambda d:d.accept())
@@ -24,11 +25,31 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         event.value.save_as(path)
         return path
     if os.getenv('SHOTS'):p.screenshot(path='/tmp/designer.png')
+    p.locator('.direction > summary').click()
+    p.locator('.cue > summary').first.click()
+    p.locator('.cue').first.get_by_label('Speaker', exact=True).select_option('participant')
+    p.locator('.cue').first.get_by_label('Position', exact=True).select_option('left')
+    p.locator('.cue').first.get_by_text('▶ Preview line',exact=True).click()
+    assert p.locator('.cast.present.left').count()==1
+    advance(p)
+    assert p.locator('.cue').first.get_attribute('open') is not None
+    click('▶ Play case')
+    assert p.locator('.cast.present.left').count()==1
+    assert p.inner_text('.lineHead b').lower()=='participant'
+    assert not p.locator('.answer, .inspect').count()
+    click('History')
+    p.keyboard.press('Escape')
+    p.wait_for_selector('dialog',state='detached')
+    click('Exit preview')
+    assert not p.evaluate('get(slot())')
     p.fill('[data-key=title]','Test <script> & "quote"')
     package=dl('Export .htoj','study.htoj')
     html=dl('Participant HTML','study.html')
     p.goto(html.as_uri())
     p.check('#agree');p.click('#start')
+    p.wait_for_selector('.interlude')
+    while p.locator('.interlude').count():p.keyboard.press('Space')
+    p.wait_for_selector('.cast.present.left')
     assert 'Test <script>' in p.inner_text('h1')
     assert not errors,errors
     p.goto(base+'?run&collect')
@@ -38,23 +59,29 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     p.check('#dynamic')
     p.locator('.info input').last.check()
     p.check('#agree');p.click('#start')
+    p.wait_for_selector('.dialogue')
+    advance(p)
     assert p.locator('h1').inner_text()=='Die Weiche'
     if os.getenv('SHOTS'):p.screenshot(path='/tmp/run.png')
     p.locator('.inspect').first.hover()
     p.locator('.inspect').first.click()
-    p.locator('.answer').last.click()
-    assert p.locator('.answer').count()==2
+    assert p.locator('.dialogue').count() and not p.locator('.answer').count()
+    advance(p)
+    flip(p)
     p.reload()
     p.set_input_files("input[type=file]",package)
     p.locator('.notice button').first.click()
+    p.wait_for_selector('.answer')
     assert p.locator('.answer').count()==2
-    p.locator('.answer').first.click()
-    p.locator('.answer').first.click()
-    p.locator('.answer').last.click()
-    p.locator('.answer').last.click()
+    choose(p,'accept')
+    choose(p,'a')
+    flip(p)
+    choose(p,'reject')
     packet=json.loads(dl('保存结果','result.json').read_text())
     s=packet['current_session']
     assert [e['final_choice'] for e in s['events'] if e.get('final_choice')]==['b','a','b']
+    assert {'info_visible','hover','coin_toss','coin_presented','resume_session','text_visible'} <= {e['event_type'] for e in s['events']}
+    assert len(s['route'])==3
     assert any(e['event_type']=='hover' for e in s['events'])
     assert all(a['presented_language']=='DE' for a in s['assignment'])
     with p.expect_response('**/responses') as r:
@@ -95,7 +122,20 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     p.wait_for_function('data.issues.length===2')
     assert len(seen)==2 and 'pageToken=page2' in seen[-1]
     assert any('Duplicate' in i for i in p.evaluate('data.issues.map(x=>x.issue)'))
+    p.set_viewport_size({'width':1280,'height':720})
+    click('Designer')
+    p.get_by_text('Outcome dialogue & routing',exact=True).click()
+    p.get_by_label('Route A',exact=True).select_option('@end')
+    click('Run study')
+    p.check('#agree');p.click('#start')
+    p.wait_for_selector('.dialogue')
+    advance(p)
+    choose(p,'a')
+    assert p.evaluate("session().route.length===1 && session().status==='complete'")
+    click('Inspect results')
+    assert p.evaluate('data.trials.length===1 && !data.issues.length')
     assert not errors,errors
+    print('PASS: preview, participant export, forward routing, absence of preview data')
     print('PASS: mock Forms read-only import with pagination and duplicate detection')
     print('PASS: edit, export, offline, package import, dynamic DE, hover, coin, resume, submit, replay, inbox, 300 trial simulation, CSV, JSON, mobile layout')
     b.close()

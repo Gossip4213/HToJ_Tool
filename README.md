@@ -6,18 +6,23 @@ A research prototype by **Xinbo Gao** for creating, running and reviewing multil
 
 ## Start in a browser
 
-From the repository root, with Python 3.10 or newer, run
+To build or serve from source, install Node 20+ and Python 3.10+, then run from the repository root
 
 ```sh
+npm ci --prefix Studio
 python Studio/serve.py
 ```
 
 - [Researcher workspace](http://127.0.0.1:8765/Studio/)
 - [Participant view](http://127.0.0.1:8765/Studio/?run)
 
-For a fully offline build, run `python Studio/bundle.py HToJ-Studio.html` and open the result in a modern desktop browser. No Node install is needed to use the checked-in example. Choose **Participant HTML** to create a separate self-contained participant file. Only share files after checking study text, illustration permissions and distribution requirements.
+For a fully offline build, run `python Studio/bundle.py HToJ-Studio.html` and open the result in a modern desktop browser. Opening a bundled HTML file needs only a browser. Choose **Participant HTML** to create a separate self-contained participant file. Only share files after checking study text, illustration permissions and distribution requirements.
 
 [English guide](Studio/GUIDE.md) · [Data dictionary](Studio/DATA.md) · [开发与验证报告](Studio/REPORT.zh.md)
+
+## Direct a scene
+
+Choose **Scene direction & sound** in Designer. Expand any line to adjust the cast, placement, music, effect, background and reveal speed. **Preview line** checks that moment. **Play case** rehearses the branching case without creating a research record. **Run study** includes the welcome, consent, language plan, case sequence and closing. All three paths and the exported HTML share one player.
 
 ## Two clients
 
@@ -29,7 +34,7 @@ For a fully offline build, run `python Studio/bundle.py HToJ-Studio.html` and op
 | Decision telemetry | Schema 2, local export or optional loopback inbox | Schema 2, local backup and opt-in legacy Forms transport |
 | Verification | Chromium integration and offline tests | Source inspection and Ink path checks. Editor verification pending |
 
-Use Unity **6000.0.83f1** for the desktop project. The Web client is an independent renderer for a constrained two-choice template with an optional scripted follow-up. It consumes the example extracted from the same Ink sources. It does not run arbitrary Ink programs.
+Use Unity **6000.0.83f1** for the desktop project. The Web client is an independent renderer for a constrained two-choice template with an optional scripted follow-up. It compiles authored case blocks with inkjs. The example is extracted from the Unity Ink sources, including investigation returns, final acknowledgements and study interludes. It does not run arbitrary Ink programs.
 
 ## Development
 

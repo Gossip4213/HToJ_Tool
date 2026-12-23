@@ -1,9 +1,35 @@
 const example = {
   "format": "htoj-2",
   "id": "three-dilemmas",
-  "version": "2.0",
+  "version": "2.1",
   "title": "Decisions in context",
   "host": true,
+  "interludes": {
+    "EN": {
+      "intro": "Welcome. You will see three situations.\nYou can inspect the details before choosing what to do.",
+      "ending": "Thank you for taking part.\nYou have reached the end of the study."
+    },
+    "ZH": {
+      "intro": "欢迎参加本次研究。接下来，你会看到三个情境。\n你可以先查看相关信息，再做出选择。",
+      "ending": "感谢你的参与。\n本次实验到此结束。"
+    },
+    "DE": {
+      "intro": "Willkommen. Sie sehen gleich drei Situationen.\nSie können vor Ihrer Entscheidung weitere Informationen ansehen.",
+      "ending": "Vielen Dank für Ihre Teilnahme.\nDie Studie ist beendet."
+    },
+    "JP": {
+      "intro": "ご参加ありがとうございます。これから三つの場面が表示されます。\n選択する前に、関連する情報を確認できます。",
+      "ending": "ご協力ありがとうございました。\n以上で実験は終了です。"
+    },
+    "KR": {
+      "intro": "참여해 주셔서 감사합니다. 세 가지 상황이 제시됩니다.\n선택하기 전에 관련 정보를 살펴볼 수 있습니다.",
+      "ending": "참여해 주셔서 감사합니다.\n실험이 끝났습니다."
+    },
+    "PL": {
+      "intro": "Witamy. Za chwilę zobaczysz trzy sytuacje.\nPrzed podjęciem decyzji możesz sprawdzić dodatkowe informacje.",
+      "ending": "Dziękujemy za udział.\nTo już koniec badania."
+    }
+  },
   "cases": [
     {
       "id": "trolley",
@@ -26,6 +52,13 @@ const example = {
           76
         ]
       ],
+      "direction": {
+        "music": "trolley",
+        "transition": "dissolve",
+        "speed": 20,
+        "speaker": "host",
+        "position": "right"
+      },
       "outcome": "tails",
       "translations": {
         "EN": {
@@ -53,6 +86,7 @@ const example = {
               "body": "The coin has two sides. You can decide whether to follow the result after seeing it."
             }
           ],
+          "replay": 2,
           "labels": [
             "Pull the lever to divert the trolley",
             "Leave the lever untouched",
@@ -62,7 +96,9 @@ const example = {
           "follow": [
             "Follow it, leave the lever untouched",
             "Reject it, pull the lever"
-          ]
+          ],
+          "aftera": "Your decision has been recorded.",
+          "afterb": "Your decision has been recorded."
         },
         "DE": {
           "title": "Die Weiche",
@@ -89,6 +125,7 @@ const example = {
               "body": "Die Münze hat zwei Seiten. Nach dem Wurf können Sie entscheiden, ob Sie dem Ergebnis folgen."
             }
           ],
+          "replay": 2,
           "labels": [
             "Den Hebel ziehen, den Wagen umlenken",
             "Den Hebel lassen",
@@ -98,7 +135,9 @@ const example = {
           "follow": [
             "Dem Ergebnis folgen, den Hebel unberührt lassen",
             "Es zurückweisen, den Hebel ziehen"
-          ]
+          ],
+          "aftera": "Ihre Entscheidung wurde erfasst.",
+          "afterb": "Ihre Entscheidung wurde erfasst."
         },
         "JP": {
           "title": "トロッコ",
@@ -125,6 +164,7 @@ const example = {
               "body": "コインには表と裏があります。結果を見てから、従うかどうかを決められます。"
             }
           ],
+          "replay": 4,
           "labels": [
             "レバーを引き、トロッコを側線へ移す",
             "レバーを引かない",
@@ -134,7 +174,9 @@ const example = {
           "follow": [
             "結果に従い、レバーを引かない",
             "結果を拒み、レバーを引く"
-          ]
+          ],
+          "aftera": "選択を記録しました。",
+          "afterb": "選択を記録しました。"
         },
         "KR": {
           "title": "전차",
@@ -161,6 +203,7 @@ const example = {
               "body": "동전에는 앞면과 뒷면이 있습니다. 결과를 본 뒤 따를지 결정할 수 있습니다."
             }
           ],
+          "replay": 4,
           "labels": [
             "레버를 당겨 전차를 돌린다",
             "레버를 당기지 않는다",
@@ -170,7 +213,9 @@ const example = {
           "follow": [
             "결과를 따르고 레버를 당기지 않는다",
             "결과를 거부하고 레버를 당긴다"
-          ]
+          ],
+          "aftera": "선택이 기록되었습니다.",
+          "afterb": "선택이 기록되었습니다."
         },
         "PL": {
           "title": "Wagonik",
@@ -197,6 +242,7 @@ const example = {
               "body": "Moneta ma dwie strony. Po rzucie możesz zdecydować, czy zastosować się do wyniku."
             }
           ],
+          "replay": 2,
           "labels": [
             "Pociągnąć dźwignię, skierować wagonik na inny tor",
             "Zostawić dźwignię",
@@ -206,7 +252,9 @@ const example = {
           "follow": [
             "Podążyć za wynikiem, zostawić dźwignię nietkniętą",
             "Odrzucić go, pociągnąć dźwignię"
-          ]
+          ],
+          "aftera": "Zapisano Twój wybór.",
+          "afterb": "Zapisano Twój wybór."
         },
         "ZH": {
           "title": "电车",
@@ -233,6 +281,7 @@ const example = {
               "body": "硬币有正反两面。看到结果后，你可以决定是否遵从。"
             }
           ],
+          "replay": 4,
           "labels": [
             "拉动拉杆，让电车转向",
             "不拉拉杆",
@@ -242,7 +291,9 @@ const example = {
           "follow": [
             "遵守结果，不拉拉杆",
             "拒绝结果，拉动拉杆"
-          ]
+          ],
+          "aftera": "已记录你的选择。",
+          "afterb": "已记录你的选择。"
         }
       }
     },
@@ -267,6 +318,13 @@ const example = {
           72
         ]
       ],
+      "direction": {
+        "music": "heinz",
+        "transition": "dissolve",
+        "speed": 20,
+        "speaker": "host",
+        "position": "right"
+      },
       "outcome": "tails",
       "translations": {
         "EN": {
@@ -294,6 +352,7 @@ const example = {
               "body": "Heinz has offered what he can raise now and promised to pay the balance later. Repayment is not guaranteed."
             }
           ],
+          "replay": 1,
           "labels": [
             "Take the drug for his wife",
             "Leave the drug",
@@ -303,7 +362,9 @@ const example = {
           "follow": [
             "Follow it, and leave the drug",
             "Reject it, and take the drug"
-          ]
+          ],
+          "aftera": "Your decision has been recorded.",
+          "afterb": "Your decision has been recorded."
         },
         "DE": {
           "title": "Die letzte Dosis",
@@ -330,6 +391,7 @@ const example = {
               "body": "Heinz hat angeboten, jetzt zu zahlen, was er aufbringen kann, und den Rest später. Eine Rückzahlung ist nicht garantiert."
             }
           ],
+          "replay": 1,
           "labels": [
             "Das Medikament für seine Frau nehmen",
             "Das Medikament zurücklassen",
@@ -339,7 +401,9 @@ const example = {
           "follow": [
             "Dem Ergebnis folgen und das Medikament zurücklassen",
             "Es zurückweisen und das Medikament nehmen"
-          ]
+          ],
+          "aftera": "Ihre Entscheidung wurde erfasst.",
+          "afterb": "Ihre Entscheidung wurde erfasst."
         },
         "JP": {
           "title": "最後の一用量",
@@ -366,6 +430,7 @@ const example = {
               "body": "ハインツは今用意できる分を払い、残りは後日支払うと申し出ています。完済の保証はありません。"
             }
           ],
+          "replay": 1,
           "labels": [
             "妻のために薬を持ち出す",
             "薬を残す",
@@ -375,7 +440,9 @@ const example = {
           "follow": [
             "結果に従い、薬を残す",
             "結果を拒み、薬を持ち出す"
-          ]
+          ],
+          "aftera": "選択を記録しました。",
+          "afterb": "選択を記録しました。"
         },
         "KR": {
           "title": "마지막 약",
@@ -402,6 +469,7 @@ const example = {
               "body": "하인츠는 지금 마련할 수 있는 만큼을 내고 나머지는 나중에 갚겠다고 했습니다. 상환이 보장되지는 않습니다."
             }
           ],
+          "replay": 1,
           "labels": [
             "아내를 위해 약을 가져간다",
             "약을 남겨 둔다",
@@ -411,7 +479,9 @@ const example = {
           "follow": [
             "결과를 따르고 약을 남긴다",
             "결과를 거부하고 약을 가져간다"
-          ]
+          ],
+          "aftera": "선택이 기록되었습니다.",
+          "afterb": "선택이 기록되었습니다."
         },
         "PL": {
           "title": "Ostatnia dawka",
@@ -438,6 +508,7 @@ const example = {
               "body": "Heinz proponuje zapłacić teraz tyle, ile zdoła zebrać, a resztę później. Nie ma gwarancji spłaty."
             }
           ],
+          "replay": 1,
           "labels": [
             "Zabrać lek dla jego żony",
             "Zostawić lek",
@@ -447,7 +518,9 @@ const example = {
           "follow": [
             "Podążyć za nim i zostawić lek",
             "Odrzucić go i zabrać lek"
-          ]
+          ],
+          "aftera": "Zapisano Twój wybór.",
+          "afterb": "Zapisano Twój wybór."
         },
         "ZH": {
           "title": "最后一剂药",
@@ -474,6 +547,7 @@ const example = {
               "body": "海因茨提出先支付目前能筹到的金额，余款日后补齐。能否还清尚无保证。"
             }
           ],
+          "replay": 1,
           "labels": [
             "为妻子取走药物",
             "把药留给药剂师",
@@ -483,7 +557,9 @@ const example = {
           "follow": [
             "遵守结果，把药留下",
             "拒绝结果，取走药物"
-          ]
+          ],
+          "aftera": "已记录你的选择。",
+          "afterb": "已记录你的选择。"
         }
       }
     },
@@ -512,6 +588,13 @@ const example = {
           89
         ]
       ],
+      "direction": {
+        "music": "convoy",
+        "transition": "dissolve",
+        "speed": 20,
+        "speaker": "host",
+        "position": "right"
+      },
       "outcome": "heads",
       "translations": {
         "EN": {
@@ -544,6 +627,7 @@ const example = {
               "body": "The coin has two sides. You can decide whether to follow the result after seeing it."
             }
           ],
+          "replay": 1,
           "labels": [
             "Seize the convoy, distribute the money",
             "Allow the convoy to continue",
@@ -553,7 +637,9 @@ const example = {
           "follow": [
             "Follow it, seize the convoy",
             "Reject it, let convoy continue"
-          ]
+          ],
+          "aftera": "Your decision has been recorded.",
+          "afterb": "Your decision has been recorded."
         },
         "DE": {
           "title": "Der Konvoi",
@@ -585,6 +671,7 @@ const example = {
               "body": "Die Münze hat zwei Seiten. Nach dem Wurf können Sie entscheiden, ob Sie dem Ergebnis folgen."
             }
           ],
+          "replay": 1,
           "labels": [
             "Den Konvoi überfallen, das Geld verteilen",
             "Den Konvoi weiterfahren lassen",
@@ -594,7 +681,9 @@ const example = {
           "follow": [
             "Dem Ergebnis folgen, den Konvoi überfallen",
             "Es zurückweisen, den Konvoi weiterfahren lassen"
-          ]
+          ],
+          "aftera": "Ihre Entscheidung wurde erfasst.",
+          "afterb": "Ihre Entscheidung wurde erfasst."
         },
         "JP": {
           "title": "輸送隊",
@@ -626,6 +715,7 @@ const example = {
               "body": "コインには表と裏があります。結果を見てから、従うかどうかを決められます。"
             }
           ],
+          "replay": 1,
           "labels": [
             "徴税隊を襲い、資金を配る",
             "徴税隊を通す",
@@ -635,7 +725,9 @@ const example = {
           "follow": [
             "結果に従い、徴税隊を襲う",
             "結果を拒み、徴税隊を通す"
-          ]
+          ],
+          "aftera": "選択を記録しました。",
+          "afterb": "選択を記録しました。"
         },
         "KR": {
           "title": "수송대",
@@ -667,6 +759,7 @@ const example = {
               "body": "동전에는 앞면과 뒷면이 있습니다. 결과를 본 뒤 따를지 결정할 수 있습니다."
             }
           ],
+          "replay": 1,
           "labels": [
             "수송대를 습격해 돈을 나눠 준다",
             "수송대를 그대로 보낸다",
@@ -676,7 +769,9 @@ const example = {
           "follow": [
             "결과를 따르고 수송대를 습격한다",
             "결과를 거부하고 수송대를 보낸다"
-          ]
+          ],
+          "aftera": "선택이 기록되었습니다.",
+          "afterb": "선택이 기록되었습니다."
         },
         "PL": {
           "title": "Konwój",
@@ -708,6 +803,7 @@ const example = {
               "body": "Moneta ma dwie strony. Po rzucie możesz zdecydować, czy zastosować się do wyniku."
             }
           ],
+          "replay": 1,
           "labels": [
             "Przejąć konwój, rozdzielić pieniądze",
             "Pozwolić konwojowi jechać dalej",
@@ -717,7 +813,9 @@ const example = {
           "follow": [
             "Podążyć za wynikiem, przejąć konwój",
             "Odrzucić go, pozwolić konwojowi jechać dalej"
-          ]
+          ],
+          "aftera": "Zapisano Twój wybór.",
+          "afterb": "Zapisano Twój wybór."
         },
         "ZH": {
           "title": "运送税款的车队",
@@ -749,6 +847,7 @@ const example = {
               "body": "硬币有正反两面。看到结果后，你可以决定是否遵从。"
             }
           ],
+          "replay": 1,
           "labels": [
             "截下车队，分发税款",
             "让车队继续前进",
@@ -758,7 +857,9 @@ const example = {
           "follow": [
             "遵守结果，截下车队",
             "拒绝结果，让车队继续"
-          ]
+          ],
+          "aftera": "已记录你的选择。",
+          "afterb": "已记录你的选择。"
         }
       }
     }

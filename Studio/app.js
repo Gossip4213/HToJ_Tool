@@ -7,7 +7,6 @@ const esc = (x) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
-const hostImage = '../Assets/Main/Art/Characters/Sera/Sera_test.png';
 const artwork = {
   trolley: '../Assets/Main/Art/Pic/Trolley.png',
   heinz: '../Assets/Main/Art/Pic/Drug.png',
@@ -111,6 +110,20 @@ function save(k, x) {
     return false;
   }
 }
+// Long data URLs in offline builds are converted once. The scripts themselves
+// stay intact, so an export never inherits a session-local blob URL.
+if (document.querySelector('#portable-app')) {
+  for (const registry of [media, artwork]) {
+    for (const [key, url] of Object.entries(registry)) {
+      if (!url.startsWith('data:')) continue;
+      const [header, payload] = url.split(',');
+      const raw = atob(payload),
+        bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      registry[key] = URL.createObjectURL(new Blob([bytes], { type: header.slice(5, -7) }));
+    }
+  }
+}
 let timer;
 function toast(s) {
   $('#toast').textContent = s;
@@ -144,6 +157,7 @@ if (!participantOnly && get('draft')) {
 const current = () => study.cases[idx];
 const tr = () => current().translations[lang];
 function layout(body, run = false) {
+  document.body.classList.toggle('entry', run);
   const brand =
     '<div class="brand"><b class="logo">H</b> HToJ <span>' +
     (run ? 'Experiment' : 'Studio') +
@@ -270,7 +284,18 @@ function detail(i) {
   const id = 'info_' + uid().slice(0, 5);
   for (const t of Object.values(current().translations)) {
     if (i === undefined) t.details.push({ id, label: '', body: '' });
-    else t.details.splice(i, 1);
+    else {
+      t.details.splice(i, 1);
+      if (t.cues) {
+        const shifted = {};
+        for (const [k, v] of Object.entries(t.cues)) {
+          const m = /^info(\d+)_/.exec(k);
+          if (!m || +m[1] < i) shifted[k] = v;
+          else if (+m[1] > i) shifted[k.replace(m[0], 'info' + (Number(m[1]) - 1) + '_')] = v;
+        }
+        t.cues = shifted;
+      }
+    }
   }
   designer();
   $('#items').open = true;
@@ -298,10 +323,11 @@ function preview(follow = false) {
     ? btn(showFlip ? 'Initial decision' : 'Coin follow-up', 'preview(' + !showFlip + ')', 'quiet')
     : '';
   $('#preview').innerHTML =
-    '<div class="spread"><div class="eyebrow">Participant view · ' +
+    '<div class="spread"><div class="eyebrow">Stage layout · ' +
     lang +
     '</div>' +
     controls +
+    btn('▶ Play case', 'playPreview()', 'primary') +
     '</div><div class="card"><h2>' +
     esc(t.title) +
     '</h2>' +
@@ -330,14 +356,14 @@ function designer() {
  <div class="grid"><aside class="card side"><div class="eyebrow">Cases · ${study.cases.length}</div>${menu}
  ${btn('＋ Add case', 'addCase()')}<details><summary>Study settings</summary>
  ${field('Study title', 'study.title', study.title)}${field('Study ID', 'study.id', study.id)}${field('Version', 'study.version', study.version)}
- <label><input type="checkbox" ${checked(study.host)} onchange="study.host=this.checked;remember()">Host portrait</label>
+ <label><input type="checkbox" ${checked(study.host)} onchange="study.host=this.checked;remember()">Show portraits</label>
  <p class="small">Change the version before distributing edited material. Drafts stay on this browser.</p>
- ${btn('New blank study', 'resetStudy(false)')}${btn('Restore example', 'resetStudy(true)', 'quiet')}</details></aside>
+ ${btn('New blank study', 'resetStudy(false)')}${btn('Restore example', 'resetStudy(true)', 'quiet')}</details>${castTools()}</aside>
  <section class="card"><div class="spread"><div class="eyebrow">Case ${idx + 1}</div><div class="row">${btn('↑', 'move(-1)')}${btn('↓', 'move(1)')}${btn('Remove', 'removeCase()', 'quiet')}</div></div>
  <label>Translation <select onchange="translate(this.value)">${langs(lang)}</select></label>
  <div class="small">${Object.keys(c.translations).join(' · ')} ${lang === 'EN' ? '' : btn('Remove translation', 'removeTranslation()', 'quiet')}</div>
  ${t.draft ? '<div class="notice">English draft. Complete the translation and verify the scripted result before running. ' + btn('Mark translated', 'approveTranslation()') + '</div>' : ''}
- ${field('Case ID', 'case.id', c.id)}${field('Title', 'title', t.title)}${field('Situation', 'prompt', t.prompt, 6)}
+ ${field('Case ID', 'case.id', c.id)}${field('Title', 'title', t.title)}${field('Situation', 'prompt', t.prompt, 6)}${director()}
  <label>Illustration <select onchange="current().image=this.value;designer()">
  ${['', 'trolley', 'heinz', 'convoy'].map((v, i) => '<option value="' + v + '" ' + (v === c.image ? 'selected' : '') + '>' + ['None', 'Trolley', 'Laboratory', 'Convoy'][i] + '</option>').join('')}
  ${c.image?.startsWith('data:') ? '<option selected disabled>Custom</option>' : ''}</select></label>
@@ -351,6 +377,7 @@ function designer() {
  <p class="small">Keep the written result and both choices consistent in every translation.</p></section>
  <section class="preview" id="preview"></section></div>`);
   preview();
+  updateDirection();
 }
 root.addEventListener('input', (e) => {
   const k = e.target.dataset.key;
@@ -358,10 +385,17 @@ root.addEventListener('input', (e) => {
   const path = k.split('.'),
     last = path.pop();
   let obj = tr();
+  if (path[0] === 'interlude') {
+    study.interludes ??= {};
+    study.interludes[lang] ??= {};
+    obj = study.interludes[lang];
+    path.shift();
+  }
   if (['study', 'case'].includes(path[0])) obj = path.shift() === 'study' ? study : current();
   for (const part of path) obj = obj[part];
   obj[last] = e.target.value;
   remember();
+  updateDirection();
   preview(k === 'coin' || k.startsWith('follow.'));
   $('#title').textContent = study.title;
   if (k === 'title' && lang === 'EN') $('.side button.active').textContent = idx + 1 + '. ' + tr().title;
@@ -385,6 +419,8 @@ function resetStudy(useSample) {
     if (useSample) designer();
     else {
       study.cases = [];
+      study.interludes = {};
+      study.portraits = {};
       study.title = 'Untitled study';
       study.id = 'study_' + uid().slice(0, 8);
       study.version = '1';
@@ -413,50 +449,23 @@ function exportStudy() {
 async function standalone() {
   if (!valid()) return;
   try {
+    let doc;
     if (document.querySelector('#portable-app')) {
-      const doc = document.documentElement.cloneNode(true);
-      doc.querySelector('#root').replaceChildren();
-      doc.querySelector('#toast').replaceChildren();
-      doc.querySelector('#portable-example').textContent =
-        'const embeddedStudy=' +
-        JSON.stringify(study).replaceAll('<', '\\u003c') +
-        ';const example=embeddedStudy;';
-      doc.querySelector('title').textContent = 'HToJ Experiment';
-      download(study.id + '.html', '<!doctype html>' + doc.outerHTML, 'text/html');
-      return;
+      doc = document.documentElement.cloneNode(true);
+    } else {
+      const response = await fetch('./portable.html');
+      if (!response.ok) throw Error('No export service available.');
+      doc = new DOMParser().parseFromString(await response.text(), 'text/html').documentElement;
     }
-    const used = Object.keys(artwork).filter((k) => study.cases.some((c) => c.image === k));
-    const files = await Promise.all(
-      ['style.css', 'core.js', 'app.js', hostImage, ...used.map((k) => artwork[k])].map(async (path) => {
-        const r = await fetch(path);
-        if (!r.ok) throw Error(path);
-        if (!path.endsWith('.png')) return r.text();
-        const awaitBuffer = await r.arrayBuffer();
-        return new Promise((resolve, reject) => {
-          const fr = new FileReader();
-          fr.onload = () => resolve(fr.result);
-          fr.onerror = reject;
-          fr.readAsDataURL(new Blob([awaitBuffer], { type: 'image/png' }));
-        });
-      }),
-    );
-    const [style, core, app, img, ...images] = files;
-    let participantScript = app.replace(hostImage, img);
-    used.forEach((k, i) => {
-      participantScript = participantScript.replace(artwork[k], images[i]);
-    });
-    const data = JSON.stringify(study).replaceAll('<', '\\u003c');
-    const html =
-      '<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HToJ Experiment</title><style>' +
-      style +
-      '</style><body><div id="root"></div><div id="toast" role="status"></div><script>const embeddedStudy=' +
-      data +
-      ';const example=embeddedStudy;\n' +
-      core +
-      '\n' +
-      participantScript +
-      '<\/script></body></html>';
-    download(study.id + '.html', html, 'text/html');
+    doc.querySelector('#root').replaceChildren();
+    doc.querySelector('#toast').replaceChildren();
+    doc.querySelectorAll('script:not([id^="portable-"])').forEach((el) => el.remove());
+    doc.querySelector('#portable-example').textContent =
+      'const embeddedStudy=' +
+      JSON.stringify(study).replaceAll('<', '\\u003c') +
+      ';const example=embeddedStudy;';
+    doc.querySelector('title').textContent = 'HToJ Experiment';
+    download(study.id + '.html', '<!doctype html>' + doc.outerHTML, 'text/html');
   } catch (e) {
     console.error(e);
     toast('Run Studio via its local server to export participant HTML. ' + e.message);
@@ -677,7 +686,7 @@ async function fingerprint() {
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(hash), (x) => x.toString(16).padStart(2, '0')).join('');
 }
-const slot = () => JSON.stringify([study.id, study.version, remote(), participantOnly]);
+const slot = () => JSON.stringify(['stage1', study.id, study.version, remote(), participantOnly]);
 const hero = (title, body) =>
   '<div class="hero"><div><div class="eyebrow">' +
   W(20) +
@@ -686,7 +695,9 @@ const hero = (title, body) =>
   '</h1><p>' +
   esc(body) +
   '</p></div>' +
-  (study.host ? '<img alt="' + W(20) + '" src="' + hostImage + '">' : '') +
+  (study.host
+    ? '<img alt="' + W(20) + '" src="' + esc(study.portraits?.host?.base || media.guide) + '">'
+    : '') +
   '</div>';
 function toggle(list, l) {
   if (list.includes(l)) list.splice(list.indexOf(l), 1);
@@ -751,9 +762,11 @@ function discard() {
   }
 }
 function snapshot() {
+  if (rehearsal) return;
   if (!save(slot(), { packet, activeRun, studyKey: session().study_hash })) toast(W(29));
 }
 async function restore() {
+  unlock();
   const saved = get(slot());
   if (!saved || saved.studyKey !== (await fingerprint())) return;
   packet = saved.packet;
@@ -769,13 +782,14 @@ async function restore() {
     return;
   }
   log('resume_session');
-  renderTrial();
+  enterScene(true);
 }
 function session() {
   return packet.current_session;
 }
 async function start() {
   if (!$('#agree').checked) return;
+  unlock();
   if (get(slot()) && !confirm(W(19) + '?')) return;
   $('#start').disabled = true;
   const hash = await fingerprint();
@@ -795,7 +809,7 @@ async function start() {
       study_id: study.id,
       study_version: study.version,
       study_hash: hash,
-      client: 'browser',
+      client: 'browser-stage',
       session_id: uid(),
       session_start: now(),
       status: 'incomplete',
@@ -810,7 +824,7 @@ async function start() {
   activeRun = { i: 0, phase: 'primary', ui };
   paused = false;
   log('session_start');
-  begin();
+  interlude('intro');
 }
 function assignment() {
   return session().assignment[activeRun.i];
@@ -822,15 +836,23 @@ function log(event_type, target_id = '', duration_sec = 0, fields = {}) {
     event_type,
     target_id,
     duration_sec: Math.round(duration_sec * 1000) / 1000,
-    ...(event_type === 'session_start' ? {} : assignment()),
+    ...(event_type === 'session_start'
+      ? {}
+      : activeRun.interlude
+        ? { extra_data: activeRun.interlude }
+        : assignment()),
     ...fields,
   });
   snapshot();
 }
 function begin() {
   activeRun.phase = 'primary';
+  activeRun.ink = '';
+  activeRun.final = '';
+  session().route ??= [];
+  session().route.push(assignment());
   log('trial_start');
-  renderTrial();
+  enterScene();
 }
 function leave() {
   if (activeRun && session().status !== 'complete' && !confirm(W(13) + '?')) return;
@@ -866,97 +888,11 @@ function track(el, id) {
   };
   el.onpointerleave = closeHover;
 }
-function pause() {
-  if (!paused) {
-    closeDetail();
-    closeHover();
-    log('pause', '', clock() - t0);
-    paused = true;
-    layout(
-      '<section class="card"><h2>' +
-        W(17) +
-        '</h2>' +
-        btn(W(12), 'pause()', 'primary') +
-        ' ' +
-        btn(W(13), 'stopRun()') +
-        '</section>',
-      true,
-    );
-  } else {
-    paused = false;
-    log('resume');
-    renderTrial();
-  }
-}
 function stopRun() {
   log('exit');
   activeRun = null;
   paused = false;
   setup();
-}
-function renderTrial() {
-  const { i, phase } = activeRun,
-    c = study.cases[i],
-    l = assignment().presented_language,
-    t = c.translations[l],
-    w = words[l],
-    first = phase === 'primary';
-  const labels = first ? t.labels : t.follow;
-  layout(
-    `<section class="card"><div class="spread"><b>${w[8]} ${i + 1} / ${study.cases.length}</b>${btn(W(11), 'pause()', 'quiet')}</div>
- <progress max="${study.cases.length}" value="${i + 1}"></progress><h1>${esc(t.title)}</h1>
- ${first ? scene(c, t, false) : ''}<div class="story">${esc(first ? t.prompt : t.coin)}</div>
- ${first && t.details.length ? '<h3>' + w[9] + '</h3><div class="row">' + t.details.map((d) => '<button class="inspect">' + esc(d.label) + '</button>').join('') + '</div><div hidden class="info" id="info"></div>' : ''}
- <h3 style="margin-top:24px">${w[first ? 10 : 22]}</h3>${labels.map((label) => '<button class="answer">' + esc(label) + '</button>').join('')}</section>`,
-    true,
-  );
-  root.querySelectorAll('.inspect').forEach((el, j) => {
-    const d = t.details[j];
-    track(el, d.id);
-    el.onclick = () => {
-      closeDetail();
-      log('investigate_object', d.id, clock() - t0);
-      detailOpen = { id: d.id, time: clock() };
-      $('#info').hidden = false;
-      $('#info').textContent = d.body;
-    };
-  });
-  root.querySelectorAll('.pin').forEach((el, j) => {
-    const d = t.details[j];
-    track(el, d.id);
-    el.onclick = () => {
-      root.querySelectorAll('.inspect')[j].click();
-      $('#info').scrollIntoView({ block: 'nearest' });
-    };
-  });
-  root.querySelectorAll('.answer').forEach((el, j) => {
-    const id = (first ? ['a', 'b', 'coin'] : ['accept', 'reject'])[j];
-    track(el, id);
-    el.onclick = () => {
-      const elapsed = clock() - t0;
-      closeDetail();
-      closeHover();
-      log('choice_made', labels[j], elapsed, decision(c, id));
-      if (id === 'coin') {
-        activeRun.phase = 'follow';
-        log('coin_presented', c.outcome);
-        renderTrial();
-        return;
-      }
-      log('trial_end');
-      if (i + 1 < study.cases.length) {
-        activeRun.i++;
-        begin();
-      } else {
-        session().status = 'complete';
-        session().session_end = now();
-        snapshot();
-        done();
-      }
-    };
-  });
-  window.scrollTo(0, 0);
-  t0 = clock();
 }
 function seeRun() {
   const result = packet;

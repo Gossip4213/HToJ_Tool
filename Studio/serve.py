@@ -5,20 +5,18 @@ import re
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
+import bundle
 
 BASE = Path(__file__).resolve().parent
 FILES = {"/Studio/"+name: (BASE/name, mime) for name, mime in [
     ("index.html","text/html"), ("example.js","text/javascript"),
     ("style.css","text/css"), ("app.js","text/javascript"), ("core.js","text/javascript")
 ]}
-PORTRAIT = "/Assets/Main/Art/Characters/Sera/Sera_test.png"
-for scene in ["Trolley.png", "Drug.png", "robin_hood.png"]:
-    path = "/Assets/Main/Art/Pic/"+scene
-    FILES[path] = (BASE.parent/path[1:], "image/png")
-FILES[PORTRAIT] = (BASE.parent/PORTRAIT[1:], "image/png")
-
-
+for path in bundle.paths():
+    FILES[path[2:]] = (BASE/path, "audio/mpeg" if path.endswith(".mp3") else "image/png")
+for path in ["stage.js","media.js","stage.css"]:
+    FILES["/Studio/"+path] = (BASE/path,"text/css" if path.endswith(".css") else "text/javascript")
 class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body=b'', mime="application/json"):
         self.send_response(status)
@@ -36,11 +34,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.local():
             return self.reply(403)
-        path = urlsplit(self.path).path
+        path = unquote(urlsplit(self.path).path)
         if path in ("/", "/Studio", "/Studio/"):
             self.send_response(302)
             self.send_header("Location","/Studio/index.html" + ("?"+urlsplit(self.path).query if '?' in self.path else ""))
             self.end_headers()
+        elif path == "/Studio/portable.html":
+            self.reply(200,bundle.render().encode(),"text/html")
+        elif path == "/Studio/ink.js":
+            self.reply(200,bundle.runtime().encode(),"text/javascript")
         elif path in FILES:
             f, mime = FILES[path]
             self.reply(200,f.read_bytes(),mime)

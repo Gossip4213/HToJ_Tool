@@ -11,6 +11,19 @@ function validate(p, draft = false) {
     'Check study ID, title and version.',
   );
   must(Array.isArray(p.cases) && p.cases.length > 0 && p.cases.length <= 100, '1–100 cases required.');
+  for (const pair of Object.values(p.portraits || {}))
+    for (const img of Object.values(pair)) {
+      must(
+        typeof img === 'string' && /^data:image\/(png|webp);base64,[a-z0-9+/=]+$/i.test(img),
+        'Invalid portrait.',
+      );
+    }
+  for (const [l, book] of Object.entries(p.interludes || {})) {
+    must(
+      Object.hasOwn(languages, l) && Object.values(book).every((x) => typeof x === 'string'),
+      'Invalid opening or closing.',
+    );
+  }
   const ids = new Set();
   for (const c of p.cases) {
     must(validId(c.id) && !ids.has(c.id), 'Use distinct case IDs, letters, digits, _ or -.');
@@ -37,6 +50,8 @@ function validate(p, draft = false) {
       'Each case needs English and a defined outcome.',
     );
     for (const [l, t] of Object.entries(c.translations)) {
+      if (typeof module !== 'undefined') require('./stage.js').checkDirection(c, t);
+      else checkDirection(c, t);
       const msg = c.id + ' / ' + l + ': ';
       must(draft || !t.draft, msg + 'translation is still a draft.');
       must(
@@ -71,6 +86,14 @@ function validate(p, draft = false) {
       must(
         [...keys].join('|') === c.translations.EN.details.map((x) => x.id).join('|'),
         msg + 'match investigation IDs and order to English.',
+      );
+    }
+  }
+  for (const [i, c] of p.cases.entries()) {
+    for (const dest of Object.values(c.next || {})) {
+      must(
+        !dest || dest === '@end' || p.cases.slice(i + 1).some((x) => x.id === dest),
+        'Update the forward route in ' + c.id,
       );
     }
   }
@@ -194,7 +217,8 @@ function analyse(payloads) {
     seen.add(sid);
     const person = JSON.stringify([profile.user_uuid || '', profile.subject_id]);
     if (!profile.user_uuid) flag('Missing installation ID');
-    if (!s.simulated && s.client === 'browser' && !s.consent_version) flag('Missing consent version');
+    if (!s.simulated && ['browser', 'browser-stage'].includes(s.client) && !s.consent_version)
+      flag('Missing consent version');
     if (participants.has(person)) flag('Repeated profile · check for repeat participation');
     const key = {
       participant: person,
@@ -251,6 +275,10 @@ function analyse(payloads) {
             'final_choice',
             'duration_sec',
             'extra_data',
+            'text_delay_ms',
+            'stage_scale',
+            'audio_enabled',
+            'track',
           ].map((k) => [k, e[k]]),
         ),
       });
@@ -274,7 +302,11 @@ function analyse(payloads) {
           follow_sec: null,
           final_choice: '',
         };
-        if (e.trial_id && s.assignment?.[n - 1] && s.assignment[n - 1].trial_id !== e.trial_id)
+        if (
+          e.trial_id &&
+          (s.route || s.assignment)?.[n - 1] &&
+          (s.route || s.assignment)[n - 1].trial_id !== e.trial_id
+        )
           flag('Case differs from assignment');
         if (!t.language || !t.trial_id) flag('Missing case or language');
         if (t.assigned !== t.language) flag('Language fallback · ' + t.trial_id);
@@ -331,7 +363,7 @@ function analyse(payloads) {
     if (
       s.status === 'complete' &&
       (!n ||
-        (s.assignment?.length && s.assignment.length !== n) ||
+        (s.assignment?.length && (s.route?.length ?? s.assignment.length) !== n) ||
         (!s.assignment && s.study_id === 'three-dilemmas' && n !== 3))
     )
       flag('Unexpected trial count');
