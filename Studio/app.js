@@ -828,6 +828,7 @@ async function restore() {
   if (!saved || saved.studyKey !== (await fingerprint())) return;
   packet = saved.packet;
   activeRun = saved.activeRun;
+  applyPreferences(activeRun.preferences);
   ui = activeRun.ui;
   paused = false;
   native = packet.profile.native_language;
@@ -879,6 +880,7 @@ async function start() {
       events: [],
     },
   };
+  applyPreferences();
   activeRun = { i: 0, phase: 'primary', ui };
   paused = false;
   log('session_start');

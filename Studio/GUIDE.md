@@ -1,6 +1,6 @@
 # HToJ Studio · A researcher's first study
 
-## Studio 2.3.1
+## Studio 2.3
 
 Use the top language menu to localize the editor. **Translation** separately selects the case script. User-authored text, exported field names and some diagnostics retain their original language.
 
@@ -26,11 +26,19 @@ Open **Feedback timeline**. Both final choices have their own tracks. Each row s
 - The built-in example uses Emotional for demonstration. New blank cases use a neutral acknowledgement. Match feedback across experimental conditions or predefine it as a manipulation. Timing, audio and replay settings can change subsequent decisions.
 - During an outcome, pause or reload restarts the segment after resumption. The original decision is retained. Check feedback_restart in Events.
 
+## Participant controls
+
+The stage ignores drags over the artwork and dialogue. Use History to select and copy previous lines. The editor and consent screen keep their native selection controls.
+
+The gear opens sound, text speed, text size, contrast and motion controls. Reset settings returns to the defaults for this run. A new participant starts with fresh settings. A resumed local run restores its own preferences. Reduced motion limits interface animation and steps between object positions. It does not remove video or replace the authored outcome. The system's reduced motion preference takes priority.
+
+Resuming a dialogue keeps the current text. Pausing a timed outcome or coin toss still restarts that segment on return.
+
 ## Five-minute walkthrough
 
 1. Open **HToJ-Studio.html** locally in Chrome or Edge. Alternatively, start the [local server](../README.md). **Designer** opens the three-case example. Select a case on the left, edit the text in the middle and use the layout on the right to place investigation markers. Choose **▶ Play case** for the full participant presentation. On small screens the preview sits below the editor.
 2. Choose **Run study**. Select the participant's native language. Select at least one additional language to reveal the dynamic option. Enable it and tick only the languages acceptable for the cases. For a predictable demonstration, choose English as native and German as the only allowed case language.
-3. Read the local data notice and acknowledge the demo agreement. Click a line or press Space to reveal it, then advance. When dialogue ends, use a diamond marker or Explore to investigate. History and pause are in the upper right. Try the coin, then accept or reject the result. Complete the three cases. **Inspect results** takes the current run directly to Analysis. **Save results** writes a JSON file.
+3. Read the local data notice and acknowledge the demo agreement. Click a line or press Space to reveal it, then advance. When dialogue ends, use a diamond marker or Explore to investigate. The gear in the upper right opens Settings and pauses playback. Esc also opens or dismisses Settings. History shows earlier dialogue. Try the coin, then accept or reject the result. Complete the three cases. **Inspect results** takes the current run directly to Analysis. **Save results** writes a JSON file.
 4. In **Analysis**, inspect **Trials** for the final decisions and **Events** for the sequence. **Issues** shows exclusions to consider. **Try simulated data** replaces the view with a reproducible example of 100 artificial profiles and 300 trials. It does not submit responses.
 5. Return to **Designer**. **Export .htoj** saves editable study content. **Participant HTML** creates one file containing the current study, its renderer and artwork. Open the exported file independently to check it. Study files and HTML contain the decision logic and fixed outcomes. They are unsuitable for concealing the design from a technically curious participant.
 

@@ -256,7 +256,15 @@ function previewPath(engine, token) {
   if (token === 'accept' || token === 'reject') choose('coin');
   choose(token);
 }
-if (typeof module !== 'undefined') module.exports = { makePlay, checkDirection, previewPath };
+if (typeof module !== 'undefined')
+  module.exports = {
+    makePlay,
+    checkDirection,
+    previewPath,
+    guardStage,
+    readPreferences,
+    applyPreferences,
+  };
 
 let rehearsal = false,
   storyEngine = null,
@@ -264,6 +272,7 @@ let rehearsal = false,
   drawFrame,
   waitTimer,
   advanceAction = null,
+  resumeText = null,
   stageClock = 0,
   editorView;
 let speedOverride = null,
@@ -314,22 +323,149 @@ function unlock() {
     fxContext.resume().catch(() => {});
   }
 }
+
+let contrast = false,
+  still = false;
+function reducedMotion() {
+  return still || matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function readPreferences() {
+  return { soundOn, musicLevel, fxLevel, scale, speedOverride, contrast, still };
+}
+function applyPreferences(p = {}) {
+  const bounded = (v, min, max, fallback) => (Number.isFinite(v) && v >= min && v <= max ? v : fallback);
+  soundOn = p.soundOn !== false;
+  musicLevel = bounded(p.musicLevel, 0, 1, 0.23);
+  fxLevel = bounded(p.fxLevel, 0, 1, 0.45);
+  scale = bounded(p.scale, 0.85, 1.35, 1);
+  speedOverride = [0, 20, 50, 100].includes(p.speedOverride) ? p.speedOverride : null;
+  contrast = p.contrast === true;
+  still = p.still === true;
+}
+function updateStage() {
+  const stage = $('.stage');
+  stage.classList.toggle('highContrast', contrast);
+  stage.classList.toggle('lowMotion', still);
+  stage.style.setProperty('--scale', scale);
+  const audio = $('#audio');
+  audio.textContent = soundOn ? '♫' : '× ♫';
+  audio.setAttribute('aria-pressed', String(soundOn));
+}
 function toggleAudio() {
   unlock();
   soundOn = !soundOn;
+  updateStage();
   music(soundtrack.key);
   if (!soundOn) soundtrack.effect?.pause();
-  const target = $('#audio');
-  if (target) {
-    target.textContent = soundOn ? '♫' : '× ♫';
-    target.setAttribute('aria-pressed', String(soundOn));
-  }
+  for (const clip of feedbackAudio) if (clip.tagName === 'AUDIO') clip.muted = !soundOn;
+  activeRun.preferences = readPreferences();
+  snapshot();
 }
+
+// A release over the same element still generates a click after a drag.
+// Ignore only that pointer click. Keyboard activation and dialog sliders stay native.
+function guardStage(stage) {
+  let start = null,
+    dragged = false;
+  function move(e) {
+    if (start && start.id === e.pointerId && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8)
+      dragged = true;
+  }
+  stage.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.isPrimary === false) return;
+      dragged = false;
+      start = e.target.closest('dialog') ? null : { id: e.pointerId, x: e.clientX, y: e.clientY };
+    },
+    true,
+  );
+  stage.addEventListener('pointermove', move, true);
+  stage.addEventListener('pointerup', move, true);
+  stage.addEventListener(
+    'pointercancel',
+    () => {
+      start = null;
+      dragged = false;
+    },
+    true,
+  );
+  stage.addEventListener(
+    'click',
+    (e) => {
+      if (dragged && e.detail > 0 && !e.target.closest('dialog')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      start = null;
+      dragged = false;
+    },
+    true,
+  );
+  stage.addEventListener('dragstart', (e) => {
+    if (!e.target.closest('dialog')) e.preventDefault();
+  });
+}
+const settingsIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+<path d="M10 2h4l.6 2.6 1.9.8 2.3-1.3 2.8 2.9-1.3 2.2.8 1.9 2.1.5v3.9l-2.4.6-.8 1.8 1.2 2.2-2.8 2.8-2.2-1.3-1.9.8-.6 2.4H10l-.6-2.4-1.9-.8-2.2 1.3-2.8-2.8 1.3-2.2-.8-1.9-2.4-.6v-4l2.4-.6.8-1.9-1.3-2.2 2.8-2.8 2.2 1.3 1.9-.8z" transform="translate(1.3 .3) scale(.89)"/>
+<circle cx="12" cy="12" r="3.8"/></svg>`;
+function settingsPanel(d) {
+  const { l, v, w } = chapter(),
+    label = (k) => T(k, l);
+  const range = (key, title, min, max, step, value) =>
+    `<label class="level"><span>${title}</span><input aria-label="${title}" type="range" name="${key}" min="${min}" max="${max}" step="${step}" value="${value}"><output></output></label>`;
+  const toggle = (key, title, value) =>
+    `<label class="prefSwitch">${title}<input type="checkbox" name="${key}" ${value ? 'checked' : ''}></label>`;
+  const system = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  d.classList.add('preferences');
+  d.setAttribute('aria-labelledby', 'preferencesTitle');
+  d.innerHTML = `<div class="prefHead"><h2 id="preferencesTitle">${label('Settings')}</h2><span>${w[17]}</span></div>
+ <section>${toggle('mute', label('Mute all'), !soundOn)}
+ ${range('music', v[6], 0, 100, 1, Math.round(musicLevel * 100))}
+ ${range('fx', v[7], 0, 100, 1, Math.round(fxLevel * 100))}</section>
+ <section>${range('size', v[9], 85, 135, 5, Math.round(scale * 100))}
+ <label>${v[8]}<select name="speed">${['default', 0, 20, 50, 100].map((n, i) => `<option value="${n}" ${(speedOverride ?? 'default') === n ? 'selected' : ''}>${label(['Study default', 'Instant', 'Fast', 'Medium', 'Slow'][i])}</option>`).join('')}</select></label>
+ ${toggle('contrast', label('High contrast'), contrast)}
+ ${toggle('still', label('Reduce motion'), still || system)}
+ <div class="typeSample">${label('Text preview')}</div></section>
+ <div class="prefActions"><button class="defaults">${label('Reset settings')}</button><button class="primary" autofocus>${w[12]}</button></div>
+ <button class="endRun">${rehearsal ? T('Exit preview') : w[13]}</button>`;
+  const field = (k) => d.querySelector('[name="' + k + '"]');
+  field('still').disabled = system;
+  if (system) field('still').parentElement.title = label('System preference');
+  const sync = () => {
+    soundOn = !field('mute').checked;
+    musicLevel = field('music').value / 100;
+    fxLevel = field('fx').value / 100;
+    scale = field('size').value / 100;
+    speedOverride = field('speed').value === 'default' ? null : +field('speed').value;
+    contrast = field('contrast').checked;
+    if (!system) still = field('still').checked;
+    for (const k of ['music', 'fx', 'size']) {
+      const input = field(k);
+      input.disabled = k !== 'size' && !soundOn;
+      input.nextElementSibling.textContent = input.value + '%';
+    }
+    updateStage();
+  };
+  d.oninput = sync;
+  d.onchange = sync;
+  d.querySelector('.primary').onclick = () => d.close();
+  d.querySelector('.endRun').onclick = () => d.close('stop');
+  d.querySelector('.defaults').onclick = () => {
+    applyPreferences();
+    settingsPanel(d);
+    d.querySelector('.defaults').focus();
+  };
+  sync();
+}
+
 function stopFrame() {
   stopFeedback();
   cancelAnimationFrame(drawFrame);
   clearTimeout(waitTimer);
   advanceAction = null;
+  resumeText = null;
   closeHover();
   closeDetail();
 }
@@ -369,12 +505,14 @@ function frame() {
  <div class="hud">
  <div class="chapterTitle"><b>${activeRun.interlude ? 'HToJ' : w[8] + ' · ' + String(activeRun.i + 1).padStart(2, '0')}</b><h1>${esc(t.title)}</h1></div>
  <div class="stageControls">${rehearsal && editorView.audition ? '<small>' + esc(T('Preview only')) + '</small>' : ''}${rehearsal ? btn(T('Exit preview'), 'finishPreview()') : ''}
- <button onclick="toggleAudio()" id="audio" title="${v[6]}" aria-pressed="${soundOn}">${soundOn ? '♫' : '× ♫'}</button>
+ <button onclick="toggleAudio()" id="audio" aria-label="${T('Sound enabled', l)}" title="${T('Sound enabled', l)}" aria-pressed="${soundOn}">${soundOn ? '♫' : '× ♫'}</button>
  <button title="${v[10]}" onclick="toggleScreen()">⛶</button>
  <button onclick="stageMenu(true)">${v[5]}</button>
- <button onclick="stageMenu(false)" aria-label="${w[11]}" title="${w[11]}">Ⅱ</button></div>
+ <button class="gear" onclick="stageMenu(false)" aria-haspopup="dialog" aria-label="${T('Settings', l)}" title="${T('Settings', l)} (Esc)">${settingsIcon}</button></div>
  </div><section class="viewport"><div class="landscape"></div><div class="cast"></div><div class="performance"></div></section>
  <section class="lower"></section></main>`;
+  updateStage();
+  guardStage($('.stage'));
   window.scrollTo(0, 0);
 }
 function toggleScreen() {
@@ -581,7 +719,7 @@ function cast(cue) {
   if (el.dataset.actor === tag && (!cue.motion || cue.motion === 'Still')) return;
   el.dataset.actor = tag;
   el.className = 'cast ' + cue.position + ' present';
-  el.innerHTML = `<img data-motion="${esc(cue.motion || 'Still')}" class="${src === media.guide ? 'guide' : src === media[role] || src === media.reader ? 'print bust' : 'bust'} ${cue.expression === 'close' ? 'close' : ''}" src="${esc(src)}" alt="">`;
+  el.innerHTML = `<img draggable="false" data-motion="${esc(cue.motion || 'Still')}" class="${src === media.guide ? 'guide' : src === media[role] || src === media.reader ? 'print bust' : 'bust'} ${cue.expression === 'close' ? 'close' : ''}" src="${esc(src)}" alt="">`;
 }
 function paint(restoring) {
   stopFrame();
@@ -665,7 +803,9 @@ function paint(restoring) {
       : [...cue.body];
   let n = 0,
     typing = true;
-  const delay = speedOverride ?? cue.speed;
+  let delay = speedOverride ?? cue.speed;
+  let typedBefore = 0,
+    started = stageClock;
   if (!rehearsal)
     log('text_display', key, 0, {
       text_delay_ms: delay,
@@ -675,7 +815,7 @@ function paint(restoring) {
     });
   const tick = () => {
     const j = delay
-      ? Math.min(chars.length, Math.floor(((clock() - stageClock) * 1000) / delay) + 1)
+      ? Math.min(chars.length, typedBefore + Math.floor(((clock() - started) * 1000) / delay) + 1)
       : chars.length;
     if (n !== j) {
       n = j;
@@ -692,6 +832,15 @@ function paint(restoring) {
     hidden.textContent = '';
     $('.advance').classList.add('ready');
   }
+  resumeText = (pausedAt) => {
+    stageClock += clock() - pausedAt;
+    if (source) detailOpen = { id: source.id, time: clock() };
+    if (!typing) return;
+    delay = speedOverride ?? cue.speed;
+    typedBefore = n;
+    started = clock();
+    tick();
+  };
   tick();
   advanceAction = () => {
     if (typing) {
@@ -766,6 +915,9 @@ function itemsMenu() {
 function stageMenu(history) {
   if (paused) return;
   const { v, w } = chapter();
+  const pausedAt = clock(),
+    resume = resumeText,
+    advance = advanceAction;
   stopFrame();
   paused = true;
   log('pause', history ? 'history' : 'settings');
@@ -773,23 +925,23 @@ function stageMenu(history) {
   soundtrack.effect?.pause();
   const d = document.createElement('dialog');
   d.className = 'stageSheet';
-  d.innerHTML =
-    `<h2>${history ? v[5] : w[17]}</h2>` +
-    (history
-      ? activeRun.history
-          .map((x) => `<p><b>${esc(speakerName(cues[x].speaker))}</b><br>${esc(cues[x].body)}</p>`)
-          .join('')
-      : `<label>${v[6]} <input type="range" min="0" max="1" step=".01" value="${musicLevel}" oninput="musicLevel=+this.value"></label>
- <label>${v[7]} <input type="range" min="0" max="1" step=".01" value="${fxLevel}" oninput="fxLevel=+this.value"></label>
- <label>${v[8]} <select onchange="speedOverride=this.value==='default'?null:+this.value">${['default', 0, 20, 50, 100].map((x) => `<option ${(speedOverride ?? 'default') === x ? 'selected' : ''} value="${x}">${x === 'default' ? '—' : x + ' ms'}</option>`).join('')}</select></label>
- <label>${v[9]} <input type="range" min=".85" max="1.35" step=".05" value="${scale}" oninput="scale=+this.value"></label>`) +
-    btn(w[12], 'this.parentElement.close()', 'primary') +
-    btn(rehearsal ? T('Exit preview') : w[13], "this.parentElement.close('stop')");
+  if (history) {
+    d.innerHTML =
+      '<h2>' +
+      v[5] +
+      '</h2>' +
+      activeRun.history
+        .map((x) => `<p><b>${esc(speakerName(cues[x].speaker))}</b><br>${esc(cues[x].body)}</p>`)
+        .join('') +
+      btn(w[12], 'this.parentElement.close()', 'primary') +
+      btn(rehearsal ? T('Exit preview') : w[13], "this.parentElement.close('stop')");
+  } else settingsPanel(d);
   $('.stage').append(d);
   d.onclose = () => {
     const stop = d.returnValue === 'stop';
     d.remove();
     paused = false;
+    activeRun.preferences = readPreferences();
     if (stop) {
       if (rehearsal) finishPreview();
       else {
@@ -800,8 +952,12 @@ function stageMenu(history) {
     }
     log('resume');
     music(activeRun.track);
-    $('.stage').style.setProperty('--scale', scale);
-    paint(true);
+    updateStage();
+    if (resume) {
+      advanceAction = advance;
+      resumeText = resume;
+      resume(pausedAt);
+    } else paint(true);
   };
   d.showModal();
 }
@@ -823,6 +979,7 @@ function playPreview(key, choice) {
     return;
   }
   editorView = {
+    preferences: readPreferences(),
     follow: $('#preview').dataset.follow === 'true',
     audition: choice && !hasPresentation(current()) ? auditionCase(current()) : null,
     scroll: window.scrollY,
@@ -832,6 +989,7 @@ function playPreview(key, choice) {
 
   unlock();
   rehearsal = true;
+  applyPreferences();
   paused = false;
   packet = {
     current_session: {
@@ -867,6 +1025,7 @@ function finishPreview() {
   activeRun = null;
   packet = null;
   rehearsal = false;
+  applyPreferences(editorView.preferences);
   designer();
   if (editorView.follow) preview(true);
   root.querySelectorAll('details').forEach((d, i) => {

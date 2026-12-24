@@ -615,7 +615,7 @@ function showFeedback(c, side, restoring) {
     rows = f[side],
     played = new Map(),
     end = shotDuration(v, rows);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = reducedMotion();
   const audio = f.mode !== 'Visual';
   const stage = $('.stage'),
     screen = $('.landscape');
