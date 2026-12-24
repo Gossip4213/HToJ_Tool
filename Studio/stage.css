@@ -1113,3 +1113,172 @@
 .keyTools button {
   margin: 4px;
 }
+
+/* Limit drag suppression to the player. Keep consent, history and editor text selectable. */
+.stage,
+.stage .hud,
+.stage .viewport,
+.stage .lower,
+.stage button,
+.stage img {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stage img {
+  -webkit-user-drag: none;
+}
+.stage dialog {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.stage .gear {
+  display: inline-grid;
+  place-items: center;
+  padding-inline: 11px;
+}
+.stage .gear svg {
+  pointer-events: none;
+}
+.stage.highContrast .lower,
+.stage.highContrast .hud,
+.stage.highContrast .stageSheet,
+.stage.highContrast .typeSample {
+  background: #05070d;
+  color: white;
+}
+.stage.highContrast .answer {
+  background: white;
+  color: black;
+  border-color: #05070d;
+}
+.stage.highContrast .answer:hover {
+  background: #ffedbc;
+}
+.stage.highContrast .answer i {
+  color: #462e04;
+}
+.stage.lowMotion,
+.stage.lowMotion * {
+  animation: none !important;
+  transition: none !important;
+}
+.stage.lowMotion .disc.tails {
+  transform: rotateX(180deg);
+}
+.stageSheet.preferences {
+  width: min(460px, 94vw);
+  max-width: 94vw;
+  max-height: 94dvh;
+  padding: clamp(16px, 3vw, 28px);
+  color: #fcf9f0;
+  background: linear-gradient(148deg, #222e49, #131b30);
+  box-shadow: 0 18px 64px #03071888;
+  color-scheme: dark;
+  overscroll-behavior: contain;
+}
+.prefHead,
+.prefActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.prefHead h2 {
+  font: normal 28px var(--serif);
+  margin: 0;
+  color: inherit;
+}
+.prefHead span {
+  font-size: 13px;
+  color: var(--gold);
+}
+.preferences section {
+  border-top: 1px solid #eed09a45;
+  margin-top: 15px;
+  padding-top: 5px;
+}
+.preferences label {
+  margin: 10px 0;
+  gap: 12px;
+  font-weight: 500;
+  color: inherit;
+  min-height: 27px;
+}
+.preferences label.level {
+  display: grid;
+  grid-template-columns: minmax(92px, 1fr) 1.4fr 46px;
+}
+.preferences output {
+  font-size: 13px;
+  text-align: right;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.preferences input[type='range'] {
+  padding: 0;
+  max-width: 100%;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.preferences input[type='checkbox'] {
+  margin: 0;
+  width: 19px;
+  height: 19px;
+  cursor: pointer;
+}
+.preferences select {
+  color: #fffaf0;
+  background: #0e172c;
+  border-color: #ffffff56;
+  margin: 0;
+  width: auto;
+  max-width: 62%;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.preferences .typeSample {
+  padding: 12px 16px;
+  margin: 14px 0;
+  background: #ffffff0b;
+  border-inline-start: 2px solid var(--gold);
+  font: normal calc(18px * var(--scale))/1.45 var(--serif);
+  overflow-wrap: anywhere;
+}
+.preferences .defaults,
+.preferences .endRun {
+  background: transparent;
+  color: inherit;
+  border-color: #ffffff45;
+}
+.preferences .defaults:hover,
+.preferences .endRun:hover {
+  background: #ffffff15;
+}
+.preferences .endRun {
+  border: none;
+  font-size: 13px;
+  color: #d1d8e6;
+  margin: 8px 0 0;
+  padding: 7px;
+}
+.preferences .primary:hover {
+  background: #ffe8b5;
+}
+.preferences .prefActions button {
+  width: 50%;
+  margin: 0;
+}
+.preferences :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+@media (max-width: 380px) {
+  .preferences label.level {
+    grid-template-columns: 1fr 1fr 38px;
+    gap: 6px;
+  }
+  .preferences label {
+    font-size: 13px;
+  }
+}

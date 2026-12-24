@@ -3,6 +3,19 @@
 const uiCodes = ['EN', 'ZH', 'JP', 'KR', 'DE', 'PL'];
 const lexicon = new Map(
   `
+Settings|设置|設定|설정|Einstellungen|Ustawienia
+Mute all|全部静音|すべてミュート|모두 음소거|Alles stummschalten|Wycisz wszystko
+High contrast|高对比度|高コントラスト|고대비|Hoher Kontrast|Wysoki kontrast
+Reduce motion|减少动态效果|動きを減らす|동작 줄이기|Bewegung reduzieren|Ogranicz ruch
+Reset settings|恢复默认|初期設定に戻す|기본값 복원|Zurücksetzen|Przywróć domyślne
+System preference|跟随系统设置|システム設定|시스템 설정|Systemeinstellung|Ustawienie systemowe
+Study default|实验默认|実験の既定値|실험 기본값|Studienvorgabe|Według badania
+Instant|立即显示|一括表示|즉시 표시|Sofort|Natychmiast
+Fast|快|速い|빠르게|Schnell|Szybko
+Medium|适中|標準|보통|Mittel|Średnio
+Slow|慢|遅い|느리게|Langsam|Wolno
+Text preview|这是一行示例文字。|文字の表示例です。|예시 문장입니다.|Beispieltext|Przykładowy tekst
+Sound enabled|声音开启|音声オン|소리 켜짐|Ton an|Dźwięk włączony
 Preview only|仅供预览|プレビューのみ|미리보기 전용|Nur Vorschau|Tylko podgląd
 Choose a response to preview its outcome.|点击选项，预览对应的结果演出。|選択肢を押すと結果を確認できます。|선택지를 눌러 결과를 미리 보세요.|Antwort wählen, um die Folge anzusehen.|Wybierz odpowiedź, aby zobaczyć wynik.
 Effects are off for participants. Branch previews only.|受试者演出已关闭。点击选项仅预览演出。|参加者への演出はオフです。分岐のプレビューのみです。|참가자 연출이 꺼져 있습니다. 분기 미리보기 전용입니다.|Effekte für Teilnehmende sind aus. Nur Zweigvorschau.|Efekty dla uczestników są wyłączone. Tylko podgląd ścieżki.
