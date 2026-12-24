@@ -1,5 +1,24 @@
 # HToJ Studio · A researcher's first study
 
+## Studio 2.2
+
+Use the top language menu to localize the editor. **Translation** separately selects the case script. User-authored text, exported field names and some diagnostics retain their original language.
+
+### Share a study
+
+In online Studio choose **Publish**. Sign in if asked. Choose **Demo** for a walkthrough with no responses, **Local JSON** for a participant-managed file, or **Study database** for explicit submission to this site's database. Enter the participant information, optional opening and closing dates in local time and your browser repeat preference. Choose **Create link** and then **Copy link**. Date limits also apply to submission. Leave time for participants to finish.
+
+A release freezes its authored package. Publishing a revision generates a different link. Save the matching .htoj package and renderer version. From **My releases** select **View responses** to fetch the current database records into Analysis. **Close study** stops the link and keeps earlier responses. For an offline draft, export .htoj, open online Studio, import it, then publish. See [operational limits](host/README.md).
+
+### Select feedback
+
+Open **Feedback timeline**. Both final choices have their own tracks. Each row specifies a start and duration in seconds. Use **Preview result** to try a branch. Changing the illustration template resets its tracks. Editing a track switches to Custom. For movements that share an action name the most recently started cue controls the action. Sound duration caps playback.
+
+- None skips post-choice presentation. Neutral uses only the authored acknowledgement. Visual uses the scene without its feedback sounds. Audiovisual suppresses emotional voice effects. Emotional and Custom play all listed cues. These controls apply to the feedback segment. The regular music and interface sounds have their own settings.
+- Trolley, laboratory and convoy are drawn vector scenes with action presets. Illustration uses the case picture with zoom and fade controls. The menu edits predefined actions, not arbitrary skeletal animation or object paths. Uploaded portraits can be positioned and moved from the line director.
+- The built-in example uses Emotional for demonstration. New blank cases use a neutral acknowledgement. Match feedback across experimental conditions or predefine it as a manipulation. Timing, audio and replay settings can change subsequent decisions.
+- During an outcome, pause or reload restarts the segment after resumption. The original decision is retained. Check feedback_restart in Events.
+
 ## Five-minute walkthrough
 
 1. Open **HToJ-Studio.html** locally in Chrome or Edge. Alternatively, start the [local server](../README.md). **Designer** opens the three-case example. Select a case on the left, edit the text in the middle and use the layout on the right to place investigation markers. Choose **▶ Play case** for the full participant presentation. On small screens the preview sits below the editor.
@@ -65,7 +84,7 @@ Use the case and language filters to inspect a subset. **Download CSV** exports 
 
 The demo agreement is illustrative. Before recruitment, review the information sheet, purpose, data controller, access rules, withdrawal process, retention schedule and debriefing of the scripted coin with the study team. Do not use experimental data in the public repository. Verify the approved storage and ensure subsequent users of a shared computer cannot access earlier responses.
 
-Developers can run the following from Studio with Node 20+, Python, Playwright and Chromium. Set CHROME to the browser executable. The integration test requires an empty disposable inbox and uses synthetic submissions. The offline test writes HToJ-Experiment.html to the specified output directory.
+Developers can run the following from Studio with Node 22.13+, Python, Playwright and Chromium. Set CHROME to the browser executable. The integration test requires an empty disposable inbox and uses synthetic submissions. The offline test writes HToJ-Experiment.html to the specified output directory.
 
 ```sh
 npm ci

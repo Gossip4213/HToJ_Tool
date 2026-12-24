@@ -28,6 +28,16 @@ function validate(p, draft = false) {
   for (const c of p.cases) {
     must(validId(c.id) && !ids.has(c.id), 'Use distinct case IDs, letters, digits, _ or -.');
     ids.add(c.id);
+    if (c.feedback)
+      (typeof module !== 'undefined' ? require('./feedback.js').checkFeedback : checkFeedback)(
+        c.feedback,
+      );
+    for (const t of Object.values(c.translations || {}))
+      for (const cue of Object.values(t.cues || {}))
+        must(
+          !cue.motion || ['Still', 'Slide', 'Step in', 'Nod'].includes(cue.motion),
+          'Invalid motion.',
+        );
     must(
       !c.image ||
         ['trolley', 'heinz', 'convoy'].includes(c.image) ||

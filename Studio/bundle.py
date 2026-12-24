@@ -13,12 +13,16 @@ def runtime():
     return '/*\n'+license+'\n*/\n'+js
 def paths():
     return sorted(set(re.findall(r"\.\./Assets/Main/Art/[^'\"]+?\.(?:png|mp3)", read('media.js')+read('app.js'))))
-def render():
+def render(online='__STUDIO_ADDRESS__'):
     html = read('index.html')
     for name in ['style','stage']:
         html=html.replace(f'<link rel="stylesheet" href="{name}.css">','<style>'+read(name+'.css')+'</style>')
-    for name in ('ink','core','example','media','stage','app'):
+    for name in ('ink','core','example','media','stage','i18n','publish','feedback','app'):
         js=runtime() if name=='ink' else read(name+'.js')
+        if name=='publish':js=js.replace('__STUDIO_ADDRESS__',online)
+        if name=='media':
+            for f in (base/'fx').glob('*.mp3'):
+                js=js.replace('fx/'+f.name,'data:audio/mpeg;base64,'+base64.b64encode(f.read_bytes()).decode())
         if name in ('media','app'):
             for path in paths():
                 if path not in js: continue
@@ -29,4 +33,4 @@ def render():
     return html
 
 if __name__=='__main__':
-    Path(sys.argv[1]).write_text(render(), encoding='utf-8')
+    Path(sys.argv[1]).write_text(render(*sys.argv[2:]), encoding='utf-8')

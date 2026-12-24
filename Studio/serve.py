@@ -15,7 +15,9 @@ FILES = {"/Studio/"+name: (BASE/name, mime) for name, mime in [
 ]}
 for path in bundle.paths():
     FILES[path[2:]] = (BASE/path, "audio/mpeg" if path.endswith(".mp3") else "image/png")
-for path in ["stage.js","media.js","stage.css"]:
+for f in (BASE/"fx").glob("*.mp3"):
+    FILES["/Studio/fx/"+f.name]=(f,"audio/mpeg")
+for path in ["i18n.js","publish.js","feedback.js","stage.js","media.js","stage.css"]:
     FILES["/Studio/"+path] = (BASE/path,"text/css" if path.endswith(".css") else "text/javascript")
 class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body=b'', mime="application/json"):

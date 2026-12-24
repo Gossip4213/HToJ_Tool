@@ -865,3 +865,153 @@
     min-height: 50vh;
   }
 }
+
+.uiLanguage {
+  min-width: 115px;
+  width: auto;
+  margin: 0 8px;
+}
+.releaseGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  margin: 20px auto;
+}
+.release,
+.track {
+  padding: 14px 0;
+  border-top: 1px solid #d6d6e7;
+}
+.release p {
+  font-size: 14px;
+  color: #56566e;
+}
+.linkbox {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+  padding: 14px;
+  background: #f0effb;
+  border-radius: 10px;
+}
+.linkbox a {
+  color: #392c72;
+  min-width: 0;
+  flex: 1;
+}
+.linkbox button {
+  flex: none;
+}
+.beat {
+  display: grid;
+  grid-template-columns: minmax(70px, 1.55fr) 1fr 1fr 32px;
+  gap: 6px;
+  align-items: center;
+}
+.beat > * {
+  min-width: 0;
+  margin: 0 !important;
+  padding: 6px !important;
+  width: 100% !important;
+}
+.beat small {
+  font-size: 12px;
+}
+.ruler {
+  background: repeating-linear-gradient(90deg, #ebe9f3 0 calc(10% - 1px), #cbc5df calc(10% - 1px) 10%);
+  height: 7px;
+  border-radius: 5px;
+  margin: 6px 0 14px;
+  position: relative;
+}
+.ruler i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 5px;
+}
+.stage.consequence .performance {
+  background: #101727;
+}
+.film {
+  height: 100%;
+  width: 100%;
+  background: radial-gradient(#fff8e9, #e8d8bf);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.film > * {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.outcome {
+  font: normal clamp(20px, 2vw, 33px)/1.35 var(--serif);
+  min-height: inherit;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 22px;
+  text-align: center;
+  padding: 22px 6vw;
+}
+.outcome progress {
+  height: 4px;
+  accent-color: #dec28c;
+  width: min(55vw, 400px);
+}
+.stage .cast img[data-motion='Nod'] {
+  animation: nod 0.94s ease-in-out;
+}
+.stage .cast img[data-motion='Slide'] {
+  animation: arrive 0.85s ease-out;
+}
+.stage .cast img[data-motion='Step in'] {
+  animation: closer 0.72s ease-out both;
+}
+@keyframes nod {
+  45% {
+    translate: 0 3%;
+    rotate: 2deg;
+  }
+}
+@keyframes arrive {
+  from {
+    translate: 24% 0;
+    opacity: 0;
+  }
+}
+@keyframes closer {
+  from {
+    scale: 0.9;
+  }
+  to {
+    scale: 1.08;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage .cast img[data-motion] {
+    animation: none;
+  }
+}
+@media (max-width: 820px) {
+  .releaseGrid {
+    grid-template-columns: 1fr;
+  }
+  .uiLanguage {
+    min-width: 85px;
+  }
+  .film svg {
+    width: 100%;
+  }
+}
+@media (min-width: 900px) {
+  .releaseGrid {
+    max-width: 1160px;
+  }
+}

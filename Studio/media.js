@@ -1,5 +1,9 @@
 // Keep paths in this registry so exports can inline the same assets as the Unity project.
 const media = {
+  rail: 'fx/rail.mp3',
+  sob: 'fx/sob.mp3',
+  sigh: 'fx/sigh.mp3',
+  cart: 'fx/cart.mp3',
   guide: '../Assets/Main/Art/Characters/Sera/Sera——removebg-preview123.png',
   reader: '../Assets/Main/Art/Characters/Ambrose/Ambrose_test.png',
   aide: '../Assets/Main/Art/Characters/Miniel/Miniel_test.png',

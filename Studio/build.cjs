@@ -5,7 +5,7 @@ const fs = require('node:fs'),
 const study = {
   format: 'htoj-2',
   id: 'three-dilemmas',
-  version: '2.1',
+  version: '2.2',
   title: 'Decisions in context',
   host: true,
   interludes: {},
@@ -40,6 +40,7 @@ const maps = [
     [80, 89],
   ],
 ];
+const { presets } = require('./feedback.js');
 const codes = ['trolley', 'heinz', 'convoy'];
 function read(s) {
   let lines = [];
@@ -115,6 +116,7 @@ for (const dir of ['../Assets/Story', '../Assets/Resources/Story']) {
     study.cases[i] ??= {
       id: codes[i],
       image: codes[i],
+      feedback: { scene: codes[i], mode: 'Emotional', ...presets[codes[i]] },
       points: maps[i],
       direction: {
         music: codes[i],

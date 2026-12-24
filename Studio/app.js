@@ -126,7 +126,7 @@ if (document.querySelector('#portable-app')) {
 }
 let timer;
 function toast(s) {
-  $('#toast').textContent = s;
+  $('#toast').textContent = participantOnly ? s : T(s);
   clearTimeout(timer);
   timer = setTimeout(() => ($('#toast').textContent = ''), 6000);
 }
@@ -139,7 +139,8 @@ function download(name, data, type = 'application/json') {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 const params = new URLSearchParams(location.search);
-const participantOnly = params.has('run') || typeof embeddedStudy !== 'undefined';
+const participantOnly =
+  !!releaseId || launch.has('demo') || params.has('run') || typeof embeddedStudy !== 'undefined';
 let study = clone(example),
   idx = 0,
   lang = 'EN',
@@ -170,21 +171,29 @@ function layout(body, run = false) {
         ? ''
         : btn('Back to Studio', 'leave()', 'quiet')
       : '<nav>' +
-        ['Designer', 'Analysis']
+        ['Designer', 'Analysis', 'Publish']
           .map((k) => btn(k, "go('" + k + "')", page === k ? 'active' : ''))
           .join('') +
-        '</nav>' +
-        btn('Run study', 'setup()', 'primary')) +
+        '</nav><div class="row"><select aria-label="Editor language" class="uiLanguage" onchange="changeUI(this.value)">' +
+        langs(editorLang) +
+        '</select>' +
+        btn('Run study', 'setup()', 'primary') +
+        '</div>') +
     '</header><main class="' +
     (run ? 'run' : '') +
     '">' +
     body +
     '</main>';
+  if (!run) {
+    document.documentElement.lang = { JP: 'ja', KR: 'ko' }[editorLang] || editorLang.toLowerCase();
+    translateUI(root);
+  }
 }
 function go(p) {
   page = p;
   activeRun = null;
   if (page === 'Designer') designer();
+  else if (page === 'Publish') publication();
   else analysis();
 }
 function valid() {
@@ -242,7 +251,7 @@ function move(dir) {
   choose(i);
 }
 function removeCase() {
-  if (study.cases.length > 1 && confirm('Remove this case in all languages?')) {
+  if (study.cases.length > 1 && confirm(T('Remove this case in all languages?'))) {
     study.cases.splice(idx, 1);
     choose(Math.max(0, idx - 1));
   }
@@ -251,7 +260,7 @@ function translate(l) {
   lang = l;
   if (!tr()) {
     if (
-      !confirm('Start a translation using English as a draft? Replace all text before distribution.')
+      !confirm(T('Start a translation using English as a draft? Replace all text before distribution.'))
     ) {
       lang = 'EN';
       designer();
@@ -279,7 +288,7 @@ function coinMode(v) {
   designer();
 }
 function detail(i) {
-  if (i !== undefined && !confirm('Remove this information item from all translations?')) return;
+  if (i !== undefined && !confirm(T('Remove this information item from all translations?'))) return;
   if (i !== undefined && current().points) current().points.splice(i, 1);
   const id = 'info_' + uid().slice(0, 5);
   for (const t of Object.values(current().translations)) {
@@ -340,6 +349,7 @@ function preview(follow = false) {
       .map((x) => '<div class="button answer">' + esc(x) + '</div>')
       .join('') +
     '</div>';
+  translateUI($('#preview'));
 }
 function designer() {
   remember();
@@ -363,7 +373,7 @@ function designer() {
  <label>Translation <select onchange="translate(this.value)">${langs(lang)}</select></label>
  <div class="small">${Object.keys(c.translations).join(' · ')} ${lang === 'EN' ? '' : btn('Remove translation', 'removeTranslation()', 'quiet')}</div>
  ${t.draft ? '<div class="notice">English draft. Complete the translation and verify the scripted result before running. ' + btn('Mark translated', 'approveTranslation()') + '</div>' : ''}
- ${field('Case ID', 'case.id', c.id)}${field('Title', 'title', t.title)}${field('Situation', 'prompt', t.prompt, 6)}${director()}
+ ${field('Case ID', 'case.id', c.id)}${field('Title', 'title', t.title)}${field('Situation', 'prompt', t.prompt, 6)}${director()}${timelineEditor()}
  <label>Illustration <select onchange="current().image=this.value;designer()">
  ${['', 'trolley', 'heinz', 'convoy'].map((v, i) => '<option value="' + v + '" ' + (v === c.image ? 'selected' : '') + '>' + ['None', 'Trolley', 'Laboratory', 'Convoy'][i] + '</option>').join('')}
  ${c.image?.startsWith('data:') ? '<option selected disabled>Custom</option>' : ''}</select></label>
@@ -377,6 +387,7 @@ function designer() {
  <p class="small">Keep the written result and both choices consistent in every translation.</p></section>
  <section class="preview" id="preview"></section></div>`);
   preview();
+  drawTracks();
   updateDirection();
 }
 root.addEventListener('input', (e) => {
@@ -405,14 +416,14 @@ function approveTranslation() {
   designer();
 }
 function removeTranslation() {
-  if (confirm('Remove this translation?')) {
+  if (confirm(T('Remove this translation?'))) {
     delete current().translations[lang];
     lang = 'EN';
     designer();
   }
 }
 function resetStudy(useSample) {
-  if (confirm('Replace this draft? Export it first to keep a copy.')) {
+  if (confirm(T('Replace this draft? Export it first to keep a copy.'))) {
     study = clone(example);
     lang = 'EN';
     idx = 0;
@@ -433,7 +444,7 @@ async function loadStudy(input) {
     const f = input.files[0];
     if (!f) return;
     const p = validate(JSON.parse(await f.text()));
-    if (!participantOnly && !confirm('Replace the current draft?')) return;
+    if (!participantOnly && !confirm(T('Replace the current draft?'))) return;
     study = p;
     lang = 'EN';
     idx = 0;
@@ -452,6 +463,8 @@ async function standalone() {
     let doc;
     if (document.querySelector('#portable-app')) {
       doc = document.documentElement.cloneNode(true);
+    } else if (hosted) {
+      doc = await portableDOM();
     } else {
       const response = await fetch('./portable.html');
       if (!response.ok) throw Error('No export service available.');
@@ -677,16 +690,20 @@ let native = 'EN',
 const W = (i) => words[ui][i],
   clock = () => performance.now() / 1000;
 const remote = () =>
-  participantOnly &&
-  typeof embeddedStudy === 'undefined' &&
-  params.has('collect') &&
-  /^https?:$/.test(location.protocol);
+  release
+    ? release.mode === 'server'
+    : !hosted &&
+      participantOnly &&
+      typeof embeddedStudy === 'undefined' &&
+      params.has('collect') &&
+      /^https?:$/.test(location.protocol);
 async function fingerprint() {
   const bytes = new TextEncoder().encode(JSON.stringify(study));
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(hash), (x) => x.toString(16).padStart(2, '0')).join('');
 }
-const slot = () => JSON.stringify(['stage1', study.id, study.version, remote(), participantOnly]);
+const slot = () =>
+  JSON.stringify(['stage2', releaseId, study.id, study.version, remote(), participantOnly]);
 const hero = (title, body) =>
   '<div class="hero"><div><div class="eyebrow">' +
   W(20) +
@@ -711,7 +728,11 @@ async function setup() {
   }
   ui = plan(study, native, others, [])[0].assigned_language;
   document.documentElement.lang = { JP: 'ja', KR: 'ko' }[ui] || ui.toLowerCase();
-  const saved = get(slot()),
+  if (release && !release.repeat && get('finished.' + releaseId)) {
+    layout(hero(W(14), W(24)), true);
+    return;
+  }
+  const saved = isDemo() ? null : get(slot()),
     savedMatches = saved && saved.studyKey === (await fingerprint());
   if (saved && !savedMatches) {
     toast('A different revision is saved. Load its original study file to resume.');
@@ -740,7 +761,7 @@ async function setup() {
   const resume = savedMatches ? btn(W(18), 'restore()') : '';
   layout(
     hero(W(0), W(1)) +
-      `<section class="card"><div class="spread"><h2>${esc(study.title)}</h2>${participantOnly && typeof embeddedStudy === 'undefined' ? '<label class="button">.htoj<input type="file" hidden onchange="loadStudy(this)"></label>' : ''}</div>
+      `<section class="card"><div class="spread"><h2>${esc(study.title)}</h2>${!release && participantOnly && typeof embeddedStudy === 'undefined' ? '<label class="button">.htoj<input type="file" hidden onchange="loadStudy(this)"></label>' : ''}</div>
  ${saved ? '<div class="notice row">' + resume + btn(W(19), 'discard()') + '</div>' : ''}
  <label>${W(2)} <select id="native" onchange="native=this.value;setup()">${langs(native)}<option value="OTHER" ${native === 'OTHER' ? 'selected' : ''}>${W(21)}</option></select></label>
  <h3>${W(3)}</h3>${boxes(
@@ -750,8 +771,8 @@ async function setup() {
  )}
  ${others.length ? '<label><input id="dynamic" type="checkbox" ' + checked(dynamic) + ' onchange="dynamic=this.checked;setup()">' + W(4) + '</label>' : ''}
  ${dynamic ? '<div class="info">' + W(5) + boxes(known, 'pool', pool) + '</div>' : ''}
- <hr><p>${W(remote() ? 28 : 16)}</p><label><input id="agree" type="checkbox" onchange="document.querySelector('#start').disabled=!this.checked">${W(6)}</label>
- <button disabled class="primary" id="start" onclick="start()">${W(7)} →</button></section>`,
+ <hr>${release?.notice ? '<p style="white-space:pre-wrap">' + esc(release.notice) + '</p>' : ''}<p>${isDemo() ? T('Demo only. No answers are saved or submitted.', ui) : W(remote() ? 28 : 16)}</p><label ${isDemo() ? 'style="display:none"' : ''}><input id="agree" type="checkbox" ${isDemo() ? 'checked' : ''} onchange="document.querySelector('#start').disabled=!this.checked">${isDemo() ? W(7) + ' · ' + T(modeNames.demo, ui) : W(6)}</label>
+ <button ${isDemo() ? '' : 'disabled'} class="primary" id="start"  onclick="start()">${W(7)}</button></section>`,
     true,
   );
 }
@@ -762,7 +783,7 @@ function discard() {
   }
 }
 function snapshot() {
-  if (rehearsal) return;
+  if (rehearsal || isDemo()) return;
   if (!save(slot(), { packet, activeRun, studyKey: session().study_hash })) toast(W(29));
 }
 async function restore() {
@@ -790,7 +811,7 @@ function session() {
 async function start() {
   if (!$('#agree').checked) return;
   unlock();
-  if (get(slot()) && !confirm(W(19) + '?')) return;
+  if (!isDemo() && get(slot()) && !confirm(W(19) + '?')) return;
   $('#start').disabled = true;
   const hash = await fingerprint();
   const selected = dynamic ? [...pool] : [];
@@ -813,7 +834,8 @@ async function start() {
       session_id: uid(),
       session_start: now(),
       status: 'incomplete',
-      consent_version: 'demo-1',
+      consent_version: releaseId ? 'release-' + releaseId : 'demo-1',
+      release_id: releaseId || undefined,
       collection: remote() ? 'server' : 'local',
       dynamic_requested: dynamic,
       pool: selected,
@@ -830,7 +852,7 @@ function assignment() {
   return session().assignment[activeRun.i];
 }
 function log(event_type, target_id = '', duration_sec = 0, fields = {}) {
-  if (!activeRun || session().status === 'complete') return;
+  if (isDemo() || !activeRun || session().status === 'complete') return;
   session().events.push({
     timestamp: now(),
     event_type,
@@ -902,12 +924,13 @@ function seeRun() {
   replaceData([result]);
 }
 function done() {
+  if (release && !release.repeat && !remote()) save('finished.' + releaseId, true);
   layout(
     hero(W(14), W(24)) +
       '<div class="card row">' +
-      btn(W(15), 'saveResult()', 'primary') +
+      (isDemo() ? '' : btn(W(15), 'saveResult()', 'primary')) +
       (remote() ? '<button id="submit" onclick="submitRun(this)">' + W(25) + '</button>' : '') +
-      btn(W(23), 'stopRun()') +
+      (!release || release.repeat ? btn(W(23), 'stopRun()') : '') +
       (participantOnly ? '' : btn('Inspect results', 'seeRun()')) +
       '</div>',
     true,
@@ -920,7 +943,7 @@ async function submitRun(b) {
   if (!remote() || session().status !== 'complete') return;
   b.disabled = true;
   try {
-    const r = await fetch('./responses', {
+    const r = await fetch(releaseId ? api + releaseId + '/responses' : './responses', {
       method: 'POST',
       redirect: 'error',
       headers: { 'Content-Type': 'application/json' },
@@ -928,6 +951,10 @@ async function submitRun(b) {
     });
     if (!r.ok || (await r.json()).session_id !== session().session_id) throw Error();
     b.textContent = W(26);
+    if (releaseId) {
+      save(slot(), null);
+      if (!release.repeat) save('finished.' + releaseId, true);
+    }
   } catch {
     b.disabled = false;
     toast(W(27));
@@ -1029,7 +1056,7 @@ function analysis() {
   const tabs = ['Summary', 'participants', 'sessions', 'trials', 'events', 'issues'];
   layout(`<div class="spread"><h1>Analysis</h1><div class="row">
  <label class="button">Import CSV / JSON<input type="file" accept=".csv,.json" multiple hidden onchange="importData(this)"></label>
- ${btn('Sync local inbox', 'inbox()')}${btn('Try simulated data', 'sample()', 'primary')}</div></div>
+ ${hosted ? '' : btn('Sync local inbox', 'inbox()')}${btn('Try simulated data', 'sample()', 'primary')}</div></div>
  <details class="card"><summary>Connect Google Forms · read only</summary>
  <p>Use your own Google OAuth web client ID and form ID. Authorize this origin in Google Cloud. Studio keeps the token in memory for this request. Each refresh replaces this view.</p>
  ${field('OAuth web client ID', 'googleClient', get('googleClient') || '')}${field('Form ID', 'formId', get('formId') || '')}${btn('Authorize & refresh', 'syncForms()')}</details>
@@ -1082,6 +1109,7 @@ function renderView() {
         '<p class="small">Median primary latency in seconds excludes flagged interruptions. Counts include completed decisions in partial sessions. No automatic exclusion of flagged sessions.</p>'
       : '') +
     table(visible);
+  translateUI($('#view'));
 }
 function exportTable() {
   if (visible.length) download(tab + '.csv', '\ufeff' + csv(visible), 'text/csv');
@@ -1213,5 +1241,5 @@ if (nrow(z) && length(unique(z$study))==1 && length(unique(z$version))==1 &&
 }
 if (participantOnly) {
   if (typeof embeddedStudy !== 'undefined') study = embeddedStudy;
-  setup();
+  openLink();
 } else designer();

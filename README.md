@@ -4,9 +4,13 @@ A research prototype by **Xinbo Gao** for creating, running and reviewing multil
 
 **Pilot build** · For walkthroughs and testing. The example consent screen, translations, timing measures and data storage require review before participant recruitment.
 
+## Browser pilot 2.2
+
+The editor has six interface languages independent of the study language. Designer offers a feedback timeline for both outcomes and per-line portrait motion. Hosted Studio adds immutable releases, link sharing and owner-scoped response review. [Hosted setup and limits](Studio/host/README.md).
+
 ## Start in a browser
 
-To build or serve from source, install Node 20+ and Python 3.10+, then run from the repository root
+To build or serve from source, install Node 22.13+ and Python 3.10+, then run from the repository root
 
 ```sh
 npm ci --prefix Studio

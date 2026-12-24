@@ -29,6 +29,12 @@ The Stage player accepts optional study-level portraits and localized interludes
 | route | Ordered list of started cases in browser-stage. Conditional routes can skip planned assignments |
 | events | Ordered observations. Preserve sequence even when timestamps match |
 
+## Hosted pilot and presentation changes in 2.2
+
+Each online release has a release_id. The server checks its immutable study_hash, study version, and release-specific consent_version marker. The release mode determines whether data can be submitted. Demo launches do not save or submit response packets.
+
+A case may include feedback with a scene, mode and two arrays a and b containing [action, start_seconds, duration_seconds]. feedback_start, feedback_restart and feedback_end use the final choice as target. extra_data on start records programmed duration, mode, scene, reduced-motion preference and enabled audio. feedback_audio_error marks a detected playback failure. These are software observations only. Audio delivery and subjective experience require separate verification. Final choice timing precedes the feedback. Retain raw JSON for nested fields.
+
 ## Event semantics
 
 - **trial_start / trial_end** delimit one case. A repeated case receives a separate order index.
