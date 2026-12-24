@@ -21,6 +21,8 @@ def render(online='__STUDIO_ADDRESS__'):
         js=runtime() if name=='ink' else read(name+'.js')
         if name=='publish':js=js.replace('__STUDIO_ADDRESS__',online)
         if name=='media':
+            for f in (base/'fx').glob('*.webp'):
+                js=js.replace('fx/'+f.name,'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode())
             for f in (base/'fx').glob('*.mp3'):
                 js=js.replace('fx/'+f.name,'data:audio/mpeg;base64,'+base64.b64encode(f.read_bytes()).decode())
         if name in ('media','app'):

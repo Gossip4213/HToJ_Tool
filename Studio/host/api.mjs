@@ -10,7 +10,7 @@ async function digest(value) {
   const bytes = await crypto.subtle.digest('SHA-256', utf.encode(JSON.stringify(value)));
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
 }
-export async function studyApi(req, db, owner) {
+export async function studyApi(req, db, owner, bucket) {
   const url = new URL(req.url),
     path = url.pathname.slice('/api/htoj/'.length);
   const post = req.method === 'POST',
@@ -49,8 +49,8 @@ export async function studyApi(req, db, owner) {
           ).all()
         ).results,
       );
-    const body = await read(1500000);
-    if (!body) return error(413, 'Study limit 1.5 MB');
+    const body = await read(bucket ? 12000000 : 1500000);
+    if (!body) return error(413, bucket ? 'Study limit 12 MB' : 'Study limit 1.5 MB');
     const { study, mode, opens, closes, repeat, notice } = body;
     if (
       !['demo', 'local', 'server'].includes(mode) ||
@@ -74,19 +74,31 @@ export async function studyApi(req, db, owner) {
       return error(422, 'Invalid study');
     const id = crypto.randomUUID(),
       revision = await digest(study);
-    await query(
-      'INSERT INTO releases (id,owner,title,revision,mode,created,opens,closes,repeat,active,payload) VALUES(?,?,?,?,?,?,?,?,?,1,?)',
-      id,
-      owner,
-      study.title,
-      revision,
-      mode,
-      now,
-      opens,
-      closes,
-      +repeat,
-      JSON.stringify({ study, notice }),
-    ).run();
+    let snapshot = JSON.stringify({ study, notice });
+    const big = utf.encode(snapshot).length > 1500000;
+    if (big) {
+      if (!bucket) return error(413, 'Study limit 1.5 MB');
+      await bucket.put('studies/' + id, snapshot);
+      snapshot = JSON.stringify({ external: true, study: { id: study.id, version: study.version } });
+    }
+    try {
+      await query(
+        'INSERT INTO releases (id,owner,title,revision,mode,created,opens,closes,repeat,active,payload) VALUES(?,?,?,?,?,?,?,?,?,1,?)',
+        id,
+        owner,
+        study.title,
+        revision,
+        mode,
+        now,
+        opens,
+        closes,
+        +repeat,
+        snapshot,
+      ).run();
+    } catch (e) {
+      if (big) await bucket.delete('studies/' + id);
+      throw e;
+    }
     return json({ id, revision }, 201);
   }
   const m = /^([a-f0-9-]{36})(?:\/(responses|close))?$/.exec(path);
@@ -115,7 +127,13 @@ export async function studyApi(req, db, owner) {
   const { opens, closes, mode, repeat, revision } = release;
   if (!release.active || opens > now || (closes && now >= closes))
     return error(410, 'Study unavailable');
-  const { study, notice } = JSON.parse(release.payload);
+  let content = JSON.parse(release.payload);
+  if (!action && !post && content.external) {
+    const file = await bucket?.get('studies/' + id);
+    if (!file) return error(503, 'Study unavailable');
+    content = await file.json();
+  }
+  const { study, notice } = content;
   if (!action && !post) return json({ study, mode, repeat: !!repeat, revision, notice });
   if (!post || action !== 'responses' || mode !== 'server') return error(403, 'Collection disabled');
   const data = await read(500000),

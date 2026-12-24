@@ -1,6 +1,6 @@
 # HToJ Studio · A researcher's first study
 
-## Studio 2.2
+## Studio 2.3
 
 Use the top language menu to localize the editor. **Translation** separately selects the case script. User-authored text, exported field names and some diagnostics retain their original language.
 
@@ -12,10 +12,15 @@ A release freezes its authored package. Publishing a revision generates a differ
 
 ### Select feedback
 
-Open **Feedback timeline**. Both final choices have their own tracks. Each row specifies a start and duration in seconds. Use **Preview result** to try a branch. Changing the illustration template resets its tracks. Editing a track switches to Custom. For movements that share an action name the most recently started cue controls the action. Sound duration caps playback.
+Open **Feedback timeline**. Both final choices have their own tracks. Each row specifies a start and duration in seconds. Use **Preview result** to try a branch. Changing the illustration template resets its tracks. Editing a track switches to Custom. Sound duration caps playback. The strip previews motion silently. Use **Preview result** for the complete presentation.
 
-- None skips post-choice presentation. Neutral uses only the authored acknowledgement. Visual uses the scene without its feedback sounds. Audiovisual suppresses emotional voice effects. Emotional and Custom play all listed cues. These controls apply to the feedback segment. The regular music and interface sounds have their own settings.
-- Trolley, laboratory and convoy are drawn vector scenes with action presets. Illustration uses the case picture with zoom and fade controls. The menu edits predefined actions, not arbitrary skeletal animation or object paths. Uploaded portraits can be positioned and moved from the line director.
+- Each sample choice has a three-frame sequence including the opening illustration. Two AI-assisted variations per choice were derived from the project's Unity artwork. Check details and continuity before research use. Earlier studies now use this renderer as well.
+- **Frames** imports up to 48 PNG, JPEG or WebP images in numeric filename order. Select a thumbnail to reorder or remove it. Set total seconds for equal frame times.
+- **Moving object** overlays a single image. Scrub to a time, then drag on the image or enter X, Y and width as percentages. Motion between keys is linear. Changing duration scales the whole path. Up to 60 keys including endpoints.
+- **Video** imports a single MP4 or WebM supported by the browser, 0.2 to 30 seconds. Enable its sound explicitly. Check codecs on the intended participant devices.
+- Import replaces one branch's visual track and keeps its sounds. Each import accepts up to 8 MB. The complete online request is limited to 12 MB including base64 overhead. Export the .htoj to back up large drafts. **Restore artwork** restores the selected branch's default cues.
+- None skips post-choice presentation. Neutral uses only the acknowledgement. Visual mutes feedback. Audiovisual excludes the sigh and sob cues. Emotional and Custom play the listed cues. Regular music has its own setting.
+
 - The built-in example uses Emotional for demonstration. New blank cases use a neutral acknowledgement. Match feedback across experimental conditions or predefine it as a manipulation. Timing, audio and replay settings can change subsequent decisions.
 - During an outcome, pause or reload restarts the segment after resumption. The original decision is retained. Check feedback_restart in Events.
 

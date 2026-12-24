@@ -1,7 +1,7 @@
 const example = {
   "format": "htoj-2",
   "id": "three-dilemmas",
-  "version": "2.2",
+  "version": "2.3",
   "title": "Decisions in context",
   "host": true,
   "interludes": {

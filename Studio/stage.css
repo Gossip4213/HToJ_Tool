@@ -932,24 +932,6 @@
   bottom: 0;
   border-radius: 5px;
 }
-.stage.consequence .performance {
-  background: #101727;
-}
-.film {
-  height: 100%;
-  width: 100%;
-  background: radial-gradient(#fff8e9, #e8d8bf);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.film > * {
-  width: 100%;
-  height: 100%;
-  max-height: 100%;
-  min-height: 0;
-  object-fit: contain;
-}
 .outcome {
   font: normal clamp(20px, 2vw, 33px)/1.35 var(--serif);
   min-height: inherit;
@@ -1006,12 +988,128 @@
   .uiLanguage {
     min-width: 85px;
   }
-  .film svg {
-    width: 100%;
-  }
 }
 @media (min-width: 900px) {
   .releaseGrid {
     max-width: 1160px;
   }
+}
+
+.landscape:has(.shotHost) > img {
+  opacity: 0;
+}
+.shotHost,
+.shotLayer,
+.shotLayer > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.shotHost {
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(to right, transparent, #000 8% 92%, transparent);
+  overflow: hidden;
+}
+.shotLayer .prop {
+  inset: auto;
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+.cutRoom {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #dddbea;
+  border-radius: 14px;
+  background: #f7f7fc;
+  min-width: 0;
+}
+.monitor {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #fffdf7;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.monitor.draggable {
+  touch-action: none;
+  cursor: crosshair;
+}
+.transport {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.transport input {
+  flex: 1;
+  min-width: 30px;
+  padding: 0;
+  accent-color: #6051b3;
+}
+.transport button,
+.strip button {
+  padding: 6px 10px;
+}
+.importClip {
+  cursor: pointer;
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #e9e7fa;
+  color: #43388e;
+  font-weight: 600;
+  overflow: hidden;
+}
+.importClip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.importClip:focus-within {
+  outline: 2px solid #514599;
+}
+.cutRoom .row {
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.cutRoom label input[type='number'] {
+  width: 84px;
+}
+.strip {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  padding: 4px 0;
+}
+.strip button {
+  flex: none;
+  font-size: 12px;
+  background: white;
+  border: 2px solid transparent;
+  color: #393452;
+}
+.strip button.selected {
+  border-color: #6357b4;
+  color: #5247a0;
+}
+.strip img {
+  width: 80px;
+  height: 45px;
+  display: block;
+  object-fit: contain;
+}
+.keyTools button {
+  margin: 4px;
 }

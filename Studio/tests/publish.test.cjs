@@ -22,7 +22,7 @@ test('Local equivalent of Sites D1: release snapshot, consent, isolation, duplic
       };
     },
   };
-  async function call(path, who, body) {
+  async function call(path, who, body, bucket) {
     const request = new Request(
       'https://example.org/api/htoj/' + path,
       body
@@ -33,7 +33,7 @@ test('Local equivalent of Sites D1: release snapshot, consent, isolation, duplic
           }
         : {},
     );
-    return studyApi(request, db, who);
+    return studyApi(request, db, who, bucket);
   }
   const config = { study, mode: 'demo', repeat: true, opens: 0, closes: 0, notice: '' };
   assert.equal((await call('mine', null, config)).status, 401);
@@ -72,6 +72,19 @@ test('Local equivalent of Sites D1: release snapshot, consent, isolation, duplic
   assert.equal((await call(id + '/close', 'owner', {})).status, 200);
   assert.equal((await call(id)).status, 410);
   assert.equal((await call(path, null, body)).status, 410);
+  const objects = new Map();
+  const bucket = {
+    put: (k, v) => objects.set(k, v),
+    get: (k) => ({ json: () => JSON.parse(objects.get(k)) }),
+  };
+  const large = { ...config, study: { ...study, media: '0'.repeat(1550000) } };
+  assert.equal((await call('mine', 'owner', large)).status, 413);
+  const upload = await call('mine', 'owner', large, bucket);
+  assert.equal(upload.status, 201);
+  const ref = await upload.json();
+  assert.equal((await (await call(ref.id, null, null, bucket)).json()).study.media.length, 1550000);
+  await call(ref.id + '/close', 'owner', {}, bucket);
+  assert.equal((await call(ref.id, null, null, bucket)).status, 410);
   sql.close();
 });
 test('six interface dictionaries, all six outcome tracks and bounded times', () => {

@@ -3,6 +3,16 @@
 const uiCodes = ['EN', 'ZH', 'JP', 'KR', 'DE', 'PL'];
 const lexicon = new Map(
   `
+Timing & sound|时间与音效|タイミングと音|시간 및 사운드|Zeit und Ton|Czas i dźwięk
+Frames|导入图片序列|連番画像|이미지 시퀀스|Bildfolge|Sekwencja zdjęć
+Video|导入视频|動画|동영상|Video|Wideo
+Moving object|移动物件|移動する素材|움직이는 물체|Bewegtes Objekt|Ruchomy obiekt
+Drag to set a keyframe|拖动设置关键帧|ドラッグでキーを設定|드래그하여 키프레임 설정|Ziehen setzt einen Keyframe|Przeciągnij, by ustawić klatkę
+Add keyframe|添加关键帧|キーフレーム追加|키프레임 추가|Keyframe hinzufügen|Dodaj klatkę kluczową
+Original artwork|原画分镜|原画|원화|Originalzeichnungen|Oryginalne ilustracje
+Restore artwork|还原原画分镜|原画に戻す|원화 복원|Original wiederherstellen|Przywróć ilustracje
+Video sound|视频原声|動画の音声|동영상 소리|Videoton|Dźwięk filmu
+Time|播放位置|再生位置|시간|Zeit|Czas
 lever|拉杆|レバー|레버|Hebel|Dźwignia
 travel|电车行驶|走行|전차 이동|Fahrt|Przejazd
 take|取药|薬を取る|약 가져가기|Nehmen|Zabierz
@@ -25,7 +35,7 @@ Remove this information item from all translations?|删除所有语言中的此�
 Remove this translation?|删除此译文？|この翻訳を削除しますか？|번역을 삭제할까요?|Übersetzung löschen?|Usunąć tłumaczenie?
 Replace this draft? Export it first to keep a copy.|替换草稿？如要保留，请先导出。|下書きを置き換えますか？必要なら先に保存してください。|초안을 교체할까요? 필요하면 먼저 내보내세요.|Entwurf ersetzen? Bei Bedarf zuerst exportieren.|Zastąpić szkic? Najpierw zapisz kopię.
 Replace the current draft?|替换当前草稿？|下書きを置き換えますか？|초안을 바꿀까요?|Entwurf ersetzen?|Zastąpić szkic?
-Study limit 1.5 MB|在线实验包上限 1.5 MB|上限 1.5 MB|최대 1.5 MB|Maximal 1,5 MB|Limit 1,5 MB
+Study limit 12 MB|在线实验包上限 12 MB|上限 12 MB|최대 12 MB|Maximal 12 MB|Limit 12 MB
 Check dates and information sheet|请检查起止时间和参与者说明|日時と説明を確認|시간과 안내를 확인하세요|Zeitraum und Infoblatt prüfen|Sprawdź terminy i informację
 Study unavailable|实验暂不可用|利用できません|이용할 수 없습니다|Studie nicht verfügbar|Badanie niedostępne
 No rows to export.|没有可导出的行。|行がありません。|내보낼 행이 없습니다.|Keine Zeilen.|Brak danych.

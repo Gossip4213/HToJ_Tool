@@ -26,7 +26,7 @@ async function apiCall(path, payload) {
       r.status === 401
         ? 'Sign in to publish'
         : r.status === 413
-          ? 'Study limit 1.5 MB'
+          ? 'Study limit 12 MB'
           : r.status === 422
             ? 'Check dates and information sheet'
             : 'Study unavailable',

@@ -148,7 +148,7 @@ let study = clone(example),
   activeRun = null,
   uploads = [],
   tab = 'Summary';
-if (!participantOnly && get('draft')) {
+if (!participantOnly && get('draft') && !get('draft').onDisk) {
   try {
     study = validate(get('draft'), true);
   } catch {
@@ -205,8 +205,35 @@ function valid() {
     return false;
   }
 }
-function remember() {
-  if (!save('draft', study)) toast('Local draft unavailable. Export your study before leaving.');
+let draftDB,
+  saveSerial = 0;
+function diskDraft(value) {
+  draftDB ??= new Promise((ok, no) => {
+    const req = indexedDB.open('htoj-media', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('drafts');
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => no(req.error);
+  });
+  return draftDB.then(
+    (db) =>
+      new Promise((ok, no) => {
+        const tx = db.transaction('drafts', value ? 'readwrite' : 'readonly');
+        const drafts = tx.objectStore('drafts');
+        const op = value ? drafts.put(value, 'study') : drafts.get('study');
+        tx.oncomplete = () => ok(op.result);
+        tx.onabort = () => no(tx.error);
+      }),
+  );
+}
+async function remember() {
+  const serial = ++saveSerial;
+  if (save('draft', study)) return;
+  try {
+    await diskDraft(study);
+    if (serial === saveSerial && !save('draft', { onDisk: true })) throw Error();
+  } catch {
+    toast('Local draft unavailable. Export your study before leaving.');
+  }
 }
 function field(label, key, value, lines = 0) {
   const attrs = 'data-key="' + key + '"';
@@ -1242,4 +1269,11 @@ if (nrow(z) && length(unique(z$study))==1 && length(unique(z$version))==1 &&
 if (participantOnly) {
   if (typeof embeddedStudy !== 'undefined') study = embeddedStudy;
   openLink();
+} else if (get('draft')?.onDisk) {
+  diskDraft()
+    .then((data) => {
+      study = validate(data, true);
+    })
+    .catch(() => toast('Incomplete draft. Import an exported copy to recover it.'))
+    .finally(designer);
 } else designer();

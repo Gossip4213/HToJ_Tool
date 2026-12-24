@@ -627,6 +627,8 @@ function paint(restoring) {
   if (!restoring) effect(cue.sound);
   cast(cue);
   backdrop(cue.backdrop);
+  if (activeRun.feedbackDone && /^after[ab]_/.test(key) && (!cue.backdrop || cue.backdrop === 'base'))
+    holdOutcome(c, key[5]);
   const who = speakerName(cue.speaker);
   const source = key.startsWith('info') ? t.details[Number(key.split('_')[0].slice(4))] : null;
   if (source) detailOpen = { id: source.id, time: clock() };

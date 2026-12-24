@@ -19,6 +19,8 @@ for f in (BASE/"fx").glob("*.mp3"):
     FILES["/Studio/fx/"+f.name]=(f,"audio/mpeg")
 for path in ["i18n.js","publish.js","feedback.js","stage.js","media.js","stage.css"]:
     FILES["/Studio/"+path] = (BASE/path,"text/css" if path.endswith(".css") else "text/javascript")
+for f in (BASE/"fx").glob("*.webp"):
+    FILES["/Studio/fx/"+f.name]=(f,"image/webp")
 class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body=b'', mime="application/json"):
         self.send_response(status)
