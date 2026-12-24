@@ -1,6 +1,15 @@
 # HToJ Tool 开发与验证报告
 
-本轮从 Tool 的 9cbff1a 开始，在 feature/research-studio 分支开发。Game 仓库和 Tool 的 main 均保留原状。
+## 2.3.1 原画分镜和分支预览
+
+[公开演示](https://htoj-research-studio.persistentradish128.chatgpt.site/) · [实验编辑器](https://htoj-research-studio.persistentradish128.chatgpt.site/Studio/index.html) · [研究者指南](GUIDE.md)
+
+- 三个示例案例的六条分支采用 Unity 原画和 12 张 AI 辅助生成的变体，替换了 2.2 的矢量演出。每条分支可导入视频、图片序列，或通过关键帧控制物件的位置和大小。
+- 点击右侧选项可直接预览分支。正式演出关闭时，单独预览不会改变实验设置。完整试玩遵循受试者设置。立绘淡出期间保留原来的左右定位。
+- 18 项自动化测试通过。重新编译了 31 个 Ink 文件，核对了 72 种结局路径和 78 条调查路径。浏览器实测覆盖电车两条分支及立绘左右退场。
+- 当前版本适合演示和试用。研究者登录后的线上收数全流程仍待验证。正式招募前需审查材料、知情同意和数据管理安排。
+
+以下按版本保留开发记录。
 
 ## 2.2 在线演示与结果演出
 

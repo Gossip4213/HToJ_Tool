@@ -1,6 +1,6 @@
 # HToJ Studio · A researcher's first study
 
-## Studio 2.3
+## Studio 2.3.1
 
 Use the top language menu to localize the editor. **Translation** separately selects the case script. User-authored text, exported field names and some diagnostics retain their original language.
 
