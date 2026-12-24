@@ -165,6 +165,7 @@ function makePlay(c, t, lang) {
         const speaker = cue.speaker || role;
         lines[key] = {
           body,
+          motion: cue.motion || 'Still',
           speaker,
           position: cue.position || dir.position,
           expression: cue.expression || 'default',
@@ -243,7 +244,19 @@ function checkDirection(c, t) {
       throw Error('Invalid line direction.');
   }
 }
-if (typeof module !== 'undefined') module.exports = { makePlay, checkDirection };
+// Move only the rehearsal engine to the relevant decision. Ink still resolves
+// the scripted toss and accept/reject branches exactly as in a participant run.
+function previewPath(engine, token) {
+  const choose = (name) => {
+    while (engine.canContinue) engine.Continue();
+    const item = engine.currentChoices.find((x) => x.text === name);
+    if (!item) throw Error('Invalid preview choice');
+    engine.ChooseChoiceIndex(item.index);
+  };
+  if (token === 'accept' || token === 'reject') choose('coin');
+  choose(token);
+}
+if (typeof module !== 'undefined') module.exports = { makePlay, checkDirection, previewPath };
 
 let rehearsal = false,
   storyEngine = null,
@@ -313,6 +326,7 @@ function toggleAudio() {
   }
 }
 function stopFrame() {
+  stopFeedback();
   cancelAnimationFrame(drawFrame);
   clearTimeout(waitTimer);
   advanceAction = null;
@@ -342,7 +356,7 @@ function chapter() {
       dir: direction({}),
     };
   }
-  const c = study.cases[activeRun.i],
+  const c = (rehearsal && editorView.audition) || study.cases[activeRun.i],
     l = assignment().presented_language;
   return { c, l, t: c.translations[l], w: words[l], v: stageTerms[l], dir: direction(c) };
 }
@@ -354,7 +368,7 @@ function frame() {
   root.innerHTML = `<main class="stage ${activeRun.interlude ? 'interlude' : ''} ${dir.transition}" style="--scale:${scale}" lang="${{ JP: 'ja', KR: 'ko' }[l] || l.toLowerCase()}">
  <div class="hud">
  <div class="chapterTitle"><b>${activeRun.interlude ? 'HToJ' : w[8] + ' · ' + String(activeRun.i + 1).padStart(2, '0')}</b><h1>${esc(t.title)}</h1></div>
- <div class="stageControls">${rehearsal ? btn('Exit preview', 'finishPreview()') : ''}
+ <div class="stageControls">${rehearsal && editorView.audition ? '<small>' + esc(T('Preview only')) + '</small>' : ''}${rehearsal ? btn(T('Exit preview'), 'finishPreview()') : ''}
  <button onclick="toggleAudio()" id="audio" title="${v[6]}" aria-pressed="${soundOn}">${soundOn ? '♫' : '× ♫'}</button>
  <button title="${v[10]}" onclick="toggleScreen()">⛶</button>
  <button onclick="stageMenu(true)">${v[5]}</button>
@@ -414,6 +428,7 @@ function enterScene(restore = false) {
   } else {
     activeRun.history = [];
     activeRun.visited = [];
+    activeRun.feedbackDone = false;
     activeRun.track = dir.music;
   }
   frame();
@@ -555,12 +570,18 @@ function cast(cue) {
       ? study.portraits?.[role]?.[cue.expression === 'alternate' ? 'alternate' : 'base'] ||
         (role === 'host' ? media.guide : role === 'participant' ? media.reader : media[role])
       : '';
-  const tag = src ? role + cue.expression + cue.position : '';
-  if (el.dataset.actor === tag) return;
+  // Removing the side class before opacity reaches zero centers an absolute
+  // flex child. Keep its anchor throughout the exit, even on repeated hides.
+  if (!src) {
+    el.dataset.actor = '';
+    el.classList.remove('present');
+    return;
+  }
+  const tag = role + cue.expression + cue.position + (cue.motion || '');
+  if (el.dataset.actor === tag && (!cue.motion || cue.motion === 'Still')) return;
   el.dataset.actor = tag;
-  el.className = 'cast ' + (cue?.position || 'off') + (src ? ' present' : '');
-  if (src)
-    el.innerHTML = `<img class="${src === media.guide ? 'guide' : src === media[role] || src === media.reader ? 'print bust' : 'bust'} ${cue.expression === 'close' ? 'close' : ''}" src="${esc(src)}" alt="">`;
+  el.className = 'cast ' + cue.position + ' present';
+  el.innerHTML = `<img data-motion="${esc(cue.motion || 'Still')}" class="${src === media.guide ? 'guide' : src === media[role] || src === media.reader ? 'print bust' : 'bust'} ${cue.expression === 'close' ? 'close' : ''}" src="${esc(src)}" alt="">`;
 }
 function paint(restoring) {
   stopFrame();
@@ -570,6 +591,15 @@ function paint(restoring) {
   stage.classList.toggle('deciding', !key);
   $('.performance').replaceChildren();
   stageClock = clock();
+  if (/^after[ab]_0$/.test(key) && !activeRun.interlude && !activeRun.feedbackDone) {
+    const side = key[5];
+    if (c.feedback?.mode === 'none') {
+      activeRun.feedbackDone = true;
+      finishCase();
+      return;
+    }
+    if (showFeedback(c, side, restoring)) return;
+  }
   if (!key) {
     $('.viewport').onclick = null;
     cast(null);
@@ -615,6 +645,8 @@ function paint(restoring) {
   if (!restoring) effect(cue.sound);
   cast(cue);
   backdrop(cue.backdrop);
+  if (activeRun.feedbackDone && /^after[ab]_/.test(key) && (!cue.backdrop || cue.backdrop === 'base'))
+    holdOutcome(c, key[5]);
   const who = speakerName(cue.speaker);
   const source = key.startsWith('info') ? t.details[Number(key.split('_')[0].slice(4))] : null;
   if (source) detailOpen = { id: source.id, time: clock() };
@@ -752,7 +784,7 @@ function stageMenu(history) {
  <label>${v[8]} <select onchange="speedOverride=this.value==='default'?null:+this.value">${['default', 0, 20, 50, 100].map((x) => `<option ${(speedOverride ?? 'default') === x ? 'selected' : ''} value="${x}">${x === 'default' ? '—' : x + ' ms'}</option>`).join('')}</select></label>
  <label>${v[9]} <input type="range" min=".85" max="1.35" step=".05" value="${scale}" oninput="scale=+this.value"></label>`) +
     btn(w[12], 'this.parentElement.close()', 'primary') +
-    btn(rehearsal ? 'Exit preview' : w[13], "this.parentElement.close('stop')");
+    btn(rehearsal ? T('Exit preview') : w[13], "this.parentElement.close('stop')");
   $('.stage').append(d);
   d.onclose = () => {
     const stop = d.returnValue === 'stop';
@@ -783,7 +815,7 @@ if (typeof document !== 'undefined')
     }
   });
 
-function playPreview(key) {
+function playPreview(key, choice) {
   try {
     validate(study, true);
   } catch (e) {
@@ -791,6 +823,8 @@ function playPreview(key) {
     return;
   }
   editorView = {
+    follow: $('#preview').dataset.follow === 'true',
+    audition: choice && !hasPresentation(current()) ? auditionCase(current()) : null,
     scroll: window.scrollY,
     open: [...root.querySelectorAll('details')].map((d) => d.open),
     preview: $('#preview').scrollTop,
@@ -809,16 +843,23 @@ function playPreview(key) {
     },
   };
   activeRun = { i: idx, ui: lang };
-  if (!key) {
+  if (!key && !choice) {
     begin();
     return;
   }
   const { c, t, dir } = chapter();
-  cues = makePlay(c, t, lang).lines;
-  storyEngine = new inkjs.Compiler(key + '\n-> END').Compile();
+  const play = makePlay(c, t, lang);
+  cues = play.lines;
+  storyEngine = new inkjs.Compiler(choice ? play.script : key + '\n-> END').Compile();
   activeRun.history = [];
+  activeRun.visited = [];
   activeRun.track = dir.music;
+  if (choice) {
+    previewPath(storyEngine, choice);
+    activeRun.final = decision(c, choice).final_choice;
+  }
   frame();
+  music(dir.music);
   step();
 }
 function finishPreview() {
@@ -827,11 +868,13 @@ function finishPreview() {
   packet = null;
   rehearsal = false;
   designer();
+  if (editorView.follow) preview(true);
   root.querySelectorAll('details').forEach((d, i) => {
     d.open = editorView.open[i];
   });
   $('#preview').scrollTop = editorView.preview;
   window.scrollTo(0, editorView.scroll);
+  editorView = null;
 }
 function menu(label, key, values, selected, fn, names = {}) {
   return `<label>${label}<select aria-label="${label}" onchange="${fn}('${key}',this.value)">${values.map((x) => `<option value="${esc(x)}" ${x === selected ? 'selected' : ''}>${esc(Object.hasOwn(names, x) ? names[x] : x)}</option>`).join('')}</select></label>`;
@@ -861,15 +904,16 @@ function updateDirection() {
       const title = group.startsWith('info')
         ? 'Explore · ' + t.details[Number(group.slice(4))].label
         : { opening: 'Situation', coin: 'Coin', aftera: 'After A', afterb: 'After B' }[group];
-      return `<details class="cue"><summary>${esc(title)} · ${Number(key.split('_')[1]) + 1} · ${esc(x.speaker)} · ${esc(x.body.slice(0, 48))}</summary>
+      return `<details class="cue"><summary>${esc(T(title))} · ${Number(key.split('_')[1]) + 1} · ${esc(T(x.speaker))} · ${esc(x.body.slice(0, 48))}</summary>
  <p>${esc(x.body)}</p>
  <div class="pairs">${field('Speaker', 'speaker', roles)}${field('Position', 'position', places)}
- ${field('Portrait', 'expression', ['default', 'close', 'alternate'])}${field('Speed (ms)', 'speed', [0, 20, 50, 100])}
+ ${field('Motion', 'motion', ['Still', 'Slide', 'Nod', 'Step in'])}${field('Portrait', 'expression', ['default', 'close', 'alternate'])}${field('Speed (ms)', 'speed', [0, 20, 50, 100])}
  ${field('Backdrop', 'backdrop', ['base', 'trolley', 'heinz', 'convoy', 'blank'])}${field('Music cue', 'music', ['keep', ...musicKeys], musicNames)}
  ${field('Sound', 'sound', ['off', 'click', 'coin', 'bell'])}</div>
  ${btn('▶ Preview line', "playPreview('" + key + "')")} ${btn('Use scene defaults', "changeCue('" + key + "')", 'quiet')}</details>`;
     })
     .join('');
+  translateUI($('#cues'));
 }
 function changeCue(key, k, value) {
   const t = tr();

@@ -1,5 +1,31 @@
 # HToJ Studio · A researcher's first study
 
+## Studio 2.3.1
+
+Use the top language menu to localize the editor. **Translation** separately selects the case script. User-authored text, exported field names and some diagnostics retain their original language.
+
+### Share a study
+
+In online Studio choose **Publish**. Sign in if asked. Choose **Demo** for a walkthrough with no responses, **Local JSON** for a participant-managed file, or **Study database** for explicit submission to this site's database. Enter the participant information, optional opening and closing dates in local time and your browser repeat preference. Choose **Create link** and then **Copy link**. Date limits also apply to submission. Leave time for participants to finish.
+
+A release freezes its authored package. Publishing a revision generates a different link. Save the matching .htoj package and renderer version. From **My releases** select **View responses** to fetch the current database records into Analysis. **Close study** stops the link and keeps earlier responses. For an offline draft, export .htoj, open online Studio, import it, then publish. See [operational limits](host/README.md).
+
+### Select feedback
+
+Select any response in the right-hand layout to jump straight to that branch. The coin and its follow-up use the scripted outcome. **Preview result** also opens this branch preview. If participant feedback is disabled or neutral, Studio labels this audition **Preview only**. Choose **Enable effects** to turn on Custom feedback for that case. **Play case** always follows the actual participant settings.
+
+Open **Feedback timeline**. Both final choices have their own tracks. Each row specifies a start and duration in seconds. Use **Preview result** to try a branch. Changing the illustration template resets its tracks. Editing a track switches to Custom. Sound duration caps playback. The strip previews motion silently. Use **Preview result** for the complete presentation.
+
+- Each sample choice has a three-frame sequence including the opening illustration. Two AI-assisted variations per choice were derived from the project's Unity artwork. Check details and continuity before research use. Earlier studies now use this renderer as well.
+- **Frames** imports up to 48 PNG, JPEG or WebP images in numeric filename order. Select a thumbnail to reorder or remove it. Set total seconds for equal frame times.
+- **Moving object** overlays a single image. Scrub to a time, then drag on the image or enter X, Y and width as percentages. Motion between keys is linear. Changing duration scales the whole path. Up to 60 keys including endpoints.
+- **Video** imports a single MP4 or WebM supported by the browser, 0.2 to 30 seconds. Enable its sound explicitly. Check codecs on the intended participant devices.
+- Import replaces one branch's visual track and keeps its sounds. Each import accepts up to 8 MB. The complete online request is limited to 12 MB including base64 overhead. Export the .htoj to back up large drafts. **Restore artwork** restores the selected branch's default cues.
+- None skips post-choice presentation. Neutral uses only the acknowledgement. Visual mutes feedback. Audiovisual excludes the sigh and sob cues. Emotional and Custom play the listed cues. Regular music has its own setting.
+
+- The built-in example uses Emotional for demonstration. New blank cases use a neutral acknowledgement. Match feedback across experimental conditions or predefine it as a manipulation. Timing, audio and replay settings can change subsequent decisions.
+- During an outcome, pause or reload restarts the segment after resumption. The original decision is retained. Check feedback_restart in Events.
+
 ## Five-minute walkthrough
 
 1. Open **HToJ-Studio.html** locally in Chrome or Edge. Alternatively, start the [local server](../README.md). **Designer** opens the three-case example. Select a case on the left, edit the text in the middle and use the layout on the right to place investigation markers. Choose **▶ Play case** for the full participant presentation. On small screens the preview sits below the editor.
@@ -65,7 +91,7 @@ Use the case and language filters to inspect a subset. **Download CSV** exports 
 
 The demo agreement is illustrative. Before recruitment, review the information sheet, purpose, data controller, access rules, withdrawal process, retention schedule and debriefing of the scripted coin with the study team. Do not use experimental data in the public repository. Verify the approved storage and ensure subsequent users of a shared computer cannot access earlier responses.
 
-Developers can run the following from Studio with Node 20+, Python, Playwright and Chromium. Set CHROME to the browser executable. The integration test requires an empty disposable inbox and uses synthetic submissions. The offline test writes HToJ-Experiment.html to the specified output directory.
+Developers can run the following from Studio with Node 22.13+, Python, Playwright and Chromium. Set CHROME to the browser executable. The integration test requires an empty disposable inbox and uses synthetic submissions. The offline test writes HToJ-Experiment.html to the specified output directory.
 
 ```sh
 npm ci

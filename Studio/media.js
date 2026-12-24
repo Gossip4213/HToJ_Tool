@@ -1,5 +1,22 @@
 // Keep paths in this registry so exports can inline the same assets as the Unity project.
 const media = {
+  convoya1: 'fx/convoya1.webp',
+  convoya2: 'fx/convoya2.webp',
+  convoyb1: 'fx/convoyb1.webp',
+  convoyb2: 'fx/convoyb2.webp',
+  heinza1: 'fx/heinza1.webp',
+  heinza2: 'fx/heinza2.webp',
+  heinzb1: 'fx/heinzb1.webp',
+  heinzb2: 'fx/heinzb2.webp',
+  trolleya1: 'fx/trolleya1.webp',
+  trolleya2: 'fx/trolleya2.webp',
+  trolleyb1: 'fx/trolleyb1.webp',
+  trolleyb2: 'fx/trolleyb2.webp',
+
+  rail: 'fx/rail.mp3',
+  sob: 'fx/sob.mp3',
+  sigh: 'fx/sigh.mp3',
+  cart: 'fx/cart.mp3',
   guide: '../Assets/Main/Art/Characters/Sera/Sera——removebg-preview123.png',
   reader: '../Assets/Main/Art/Characters/Ambrose/Ambrose_test.png',
   aide: '../Assets/Main/Art/Characters/Miniel/Miniel_test.png',

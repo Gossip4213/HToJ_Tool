@@ -4,9 +4,19 @@ A research prototype by **Xinbo Gao** for creating, running and reviewing multil
 
 **Pilot build** · For walkthroughs and testing. The example consent screen, translations, timing measures and data storage require review before participant recruitment.
 
+## Browser pilot 2.3.1
+
+[Try the public demo](https://htoj-research-studio.persistentradish128.chatgpt.site/) · [Open Studio](https://htoj-research-studio.persistentradish128.chatgpt.site/Studio/index.html) · [Researcher guide](Studio/GUIDE.md)
+
+The demo opens without signing in and does not collect answers. To try the editor, click a choice in the right-hand preview or select **Play case** for the participant experience. Sign in to publish a study link.
+
+Each example outcome continues the original Unity illustration with two additional frames. Authors can import a video or an image sequence, or animate an object with position and size keyframes.
+
+The editor has six interface languages independent of the study language. Designer offers a feedback timeline for both outcomes and per-line portrait motion. Hosted Studio adds immutable releases, link sharing and owner-scoped response review. [Hosted setup and limits](Studio/host/README.md).
+
 ## Start in a browser
 
-To build or serve from source, install Node 20+ and Python 3.10+, then run from the repository root
+To build or serve from source, install Node 22.13+ and Python 3.10+, then run from the repository root
 
 ```sh
 npm ci --prefix Studio

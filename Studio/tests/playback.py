@@ -1,5 +1,7 @@
 def advance(page):
     for _ in range(60):
+        if page.locator('.outcome').count():
+            page.wait_for_selector('.dialogue',timeout=9000)
         if not page.locator('.dialogue').count():
             return
         page.keyboard.press('Space')

@@ -99,3 +99,24 @@ test('Researchers can write literal Ink punctuation, use a two-way case and set 
   t.cues.opening_1.speaker = 'bad';
   assert.throws(() => validate(s), /direction/);
 });
+
+test('Studio preview uses the same Ink choices, including both scripted coin branches', () => {
+  const { previewPath } = require('../stage.js');
+  for (const c of sample.cases)
+    for (const [lang, t] of Object.entries(c.translations)) {
+      const script = makePlay(c, t, lang).script;
+      const compiled = new Compiler(script).Compile();
+      for (const choice of ['a', 'b', 'coin', 'accept', 'reject']) {
+        compiled.ResetState();
+        previewPath(compiled, choice);
+        const lines = read(compiled);
+        if (choice === 'coin') {
+          assert.ok(lines.includes('toss'));
+          assert.deepEqual(
+            compiled.currentChoices.map((x) => x.text),
+            ['accept', 'reject'],
+          );
+        } else assert.equal(lines[0], 'after' + decision(c, choice).final_choice + '_0');
+      }
+    }
+});

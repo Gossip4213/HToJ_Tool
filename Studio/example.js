@@ -1,7 +1,7 @@
 const example = {
   "format": "htoj-2",
   "id": "three-dilemmas",
-  "version": "2.1",
+  "version": "2.3",
   "title": "Decisions in context",
   "host": true,
   "interludes": {
@@ -34,6 +34,49 @@ const example = {
     {
       "id": "trolley",
       "image": "trolley",
+      "feedback": {
+        "scene": "trolley",
+        "mode": "Emotional",
+        "a": [
+          [
+            "lever",
+            0,
+            0.9
+          ],
+          [
+            "travel",
+            0.5,
+            2.3
+          ],
+          [
+            "rail",
+            0,
+            3.1
+          ],
+          [
+            "fade",
+            2.48,
+            0.8
+          ]
+        ],
+        "b": [
+          [
+            "travel",
+            0.5,
+            2.3
+          ],
+          [
+            "rail",
+            0,
+            3.1
+          ],
+          [
+            "fade",
+            2.48,
+            0.8
+          ]
+        ]
+      },
       "points": [
         [
           36,
@@ -300,6 +343,49 @@ const example = {
     {
       "id": "heinz",
       "image": "heinz",
+      "feedback": {
+        "scene": "heinz",
+        "mode": "Emotional",
+        "a": [
+          [
+            "take",
+            0,
+            1.65
+          ],
+          [
+            "click",
+            0.8,
+            0.2
+          ],
+          [
+            "sigh",
+            1.35,
+            2.6
+          ],
+          [
+            "fade",
+            3.6,
+            0.7
+          ]
+        ],
+        "b": [
+          [
+            "withdraw",
+            0,
+            1.65
+          ],
+          [
+            "sob",
+            1.35,
+            2.8
+          ],
+          [
+            "fade",
+            3.6,
+            0.7
+          ]
+        ]
+      },
       "points": [
         [
           67,
@@ -566,6 +652,54 @@ const example = {
     {
       "id": "convoy",
       "image": "convoy",
+      "feedback": {
+        "scene": "convoy",
+        "mode": "Emotional",
+        "a": [
+          [
+            "ride",
+            0,
+            1.9
+          ],
+          [
+            "gate",
+            0.45,
+            1
+          ],
+          [
+            "cart",
+            0,
+            1.8
+          ],
+          [
+            "coin",
+            2,
+            1
+          ],
+          [
+            "fade",
+            3.3,
+            0.8
+          ]
+        ],
+        "b": [
+          [
+            "ride",
+            0,
+            3.5
+          ],
+          [
+            "cart",
+            0,
+            3.4
+          ],
+          [
+            "fade",
+            3.3,
+            0.8
+          ]
+        ]
+      },
       "points": [
         [
           55,
