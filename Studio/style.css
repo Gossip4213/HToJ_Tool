@@ -457,3 +457,12 @@ hr {
     max-height: none;
   }
 }
+
+.preview .answer span {
+  color: var(--purple);
+  font-size: 0.78em;
+  margin-right: 5px;
+}
+.preview #branchHint {
+  margin-top: 16px;
+}

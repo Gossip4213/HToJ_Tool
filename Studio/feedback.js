@@ -69,6 +69,28 @@ function defaultFX(c) {
   const scene = Object.hasOwn(presets, c.image) ? c.image : 'blank';
   return { scene, mode: 'Neutral', ...structuredClone(presets[scene]) };
 }
+function hasPresentation(c) {
+  return !!c.feedback && !['none', 'Neutral'].includes(c.feedback.mode);
+}
+function auditionCase(c) {
+  return { ...c, feedback: { ...(c.feedback || defaultFX(c)), mode: 'Custom' } };
+}
+function branchHint() {
+  const el = $('#branchHint');
+  if (!el) return;
+  el.innerHTML = hasPresentation(current())
+    ? '<p class="small">' + T('Choose a response to preview its outcome.') + '</p>'
+    : previewNotice();
+}
+function previewNotice() {
+  return (
+    '<div class="notice">' +
+    T('Effects are off for participants. Branch previews only.') +
+    ' ' +
+    btn(T('Enable effects'), "setFX('mode','Custom')") +
+    '</div>'
+  );
+}
 function checkFeedback(f) {
   if (f.clips !== undefined) {
     if (!f.clips || typeof f.clips !== 'object' || Array.isArray(f.clips)) throw Error('Invalid clip');
@@ -98,7 +120,17 @@ function checkFeedback(f) {
     )
       throw Error('Check feedback timeline.');
 }
-if (typeof module !== 'undefined') module.exports = { presets, checkFeedback, pose, clipFor };
+if (typeof module !== 'undefined')
+  module.exports = {
+    presets,
+    checkFeedback,
+    pose,
+    clipFor,
+    hasPresentation,
+    auditionCase,
+    applyShotEffects,
+    shotDuration,
+  };
 function timelineEditor() {
   return '<details id="timeline"><summary>Feedback timeline</summary><div id="tracks"></div></details>';
 }
@@ -133,9 +165,11 @@ function drawTracks() {
   const c = current(),
     f = c.feedback || defaultFX(c);
   const names = { trolley: 'Trolley', heinz: 'Laboratory', convoy: 'Convoy', blank: 'Illustration' };
+  branchHint();
   const opened = [...box.querySelectorAll('details')].map((el) => el.open);
   box.innerHTML =
     `<div class="pairs">${menu('Presentation', 'mode', modes, f.mode, 'setFX')}${menu('Backdrop', 'scene', Object.keys(presets), f.scene, 'setFX', names)}</div>` +
+    (hasPresentation(c) ? '' : previewNotice()) +
     ['a', 'b']
       .map((side) => {
         const rows = f[side],
@@ -160,7 +194,7 @@ function drawTracks() {
    <div class="ruler"><i style="left:${(100 * t) / end}%;width:${(100 * d) / end}%;background:${effects.includes(k) ? '#bc8144' : '#6153af'}"></i></div>`;
     })
     .join('')}
-  </details><div class="row">${btn('Add cue', `editTrack('${side}',-1,0)`)}${btn('▶ Preview result', `playPreview('after${side}_0')`, 'primary')}</div></section>`;
+  </details><div class="row">${btn('Add cue', `editTrack('${side}',-1,0)`)}${btn('▶ Preview result', `playPreview(null,'${side}')`, 'primary')}</div></section>`;
       })
       .join('') +
     btn('Reset timeline', `setFX('scene','${f.scene}')`, 'quiet');
@@ -317,17 +351,25 @@ function clipPanel(c, f, s) {
  <div class="strip"></div><div class="keyTools"></div></div>`;
 }
 const cuts = {};
+function shotDuration(v, rows) {
+  return Math.max(v.duration, ...rows.map((r) => r[1] + r[2]));
+}
 function bindCut(c, f, s) {
   const box = $('#cut' + s),
     v = clipFor(c, f, s),
     monitor = box.querySelector('.monitor');
   cancelAnimationFrame(cuts[s]?.raf);
-  const draw = mountClip(monitor, c, v),
+  const drawFrame = mountClip(monitor, c, v),
     strip = box.querySelector('.strip');
-  const cut = (cuts[s] = { draw, v, box });
+  const draw = (time) => {
+    drawFrame(time);
+    applyShotEffects(monitor.firstElementChild.style, f[s], time, v.builtin, false);
+  };
+  const cut = (cuts[s] = { draw, v, box, end: shotDuration(v, f[s]) });
   const vid = monitor.querySelector('video');
   if (vid) vid.onloadedmetadata = () => draw(filmCursor[s] * v.duration);
   const list = v.type === 'object' ? v.keys : v.type === 'frames' ? v.files : [];
+  strip.replaceChildren();
   list.forEach((item, i) => {
     const a = document.createElement('button');
     if (v.type === 'frames') {
@@ -387,16 +429,17 @@ function keyAt(s) {
   }
   return k;
 }
-function seekCut(s, t, playing = false) {
+function seekCut(s, t, playing = false, elapsed) {
   const cut = cuts[s],
     { box, v, draw } = cut;
   if (!playing) cancelAnimationFrame(cut.raf);
   filmCursor[s] = t;
   box.querySelector('input[type=range]').value = t;
+  const seconds = elapsed ?? v.duration * t;
   box.querySelector('output').textContent =
-    (v.duration * t).toFixed(2) + ' / ' + v.duration.toFixed(2) + ' s';
+    seconds.toFixed(2) + ' / ' + (elapsed === undefined ? v.duration : cut.end).toFixed(2) + ' s';
   if (!playing) box.querySelector('video')?.pause();
-  draw(t * v.duration);
+  draw(seconds);
   const i =
     v.type === 'object'
       ? v.keys.findIndex((k) => Math.abs(k.t - t) < 0.0001)
@@ -437,9 +480,10 @@ function runCut(s) {
   cancelAnimationFrame(cut.raf);
   function tick(now) {
     if (!cut.box.isConnected) return;
-    const t = Math.min(1, (now - start) / 1000 / cut.v.duration);
-    seekCut(s, t, t < 1);
-    if (t < 1) cut.raf = requestAnimationFrame(tick);
+    // Keep playing late cues after the final key, without stretching the path.
+    const seconds = Math.min(cut.end, Math.max(0, (now - start) / 1000));
+    seekCut(s, Math.min(1, seconds / cut.v.duration), seconds < cut.end, seconds);
+    if (seconds < cut.end) cut.raf = requestAnimationFrame(tick);
   }
   const video = cut.box.querySelector('video');
   if (video) {
@@ -551,13 +595,26 @@ function stopFeedback() {
   feedbackAudio = [];
   document.querySelector('.stage')?.classList.remove('consequence');
 }
+function applyShotEffects(style, rows, time, builtin, reduce) {
+  const p = (k) => {
+    const r = rows.findLast((x) => x[0] === k && time >= x[1]);
+    if (!r) return 0;
+    const q = Math.min(1, (time - r[1]) / r[2]);
+    return reduce ? (q > 0.5 ? 1 : 0) : q * q * (3 - 2 * q);
+  };
+
+  style.transform = `scale(${1 + 0.16 * p('focus')})`;
+  style.opacity = String(
+    (1 - p('fade') * (builtin ? 0.18 : 1)) * (rows.some((r) => r[0] === 'reveal') ? p('reveal') : 1),
+  );
+}
 function showFeedback(c, side, restoring) {
   const f = c.feedback;
   if (!f || f.mode === 'Neutral') return false;
   const v = clipFor(c, f, side),
     rows = f[side],
     played = new Map(),
-    end = Math.max(v.duration, ...rows.map((r) => r[1] + r[2]));
+    end = shotDuration(v, rows);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const audio = f.mode !== 'Visual';
   const stage = $('.stage'),
@@ -626,18 +683,8 @@ function showFeedback(c, side, restoring) {
     }
     if (time - last >= 0.032) {
       last = time;
-      const p = (k) => {
-        const r = rows.findLast((x) => x[0] === k && time >= x[1]);
-        if (!r) return 0;
-        const q = Math.min(1, (time - r[1]) / r[2]);
-        return reduce ? (q > 0.5 ? 1 : 0) : q * q * (3 - 2 * q);
-      };
       draw(time, reduce);
-      art.style.transform = `scale(${1 + 0.16 * p('focus')})`;
-      art.style.opacity = String(
-        (1 - p('fade') * (v.builtin ? 0.18 : 1)) *
-          (rows.some((r) => r[0] === 'reveal') ? p('reveal') : 1),
-      );
+      applyShotEffects(art.style, rows, time, v.builtin, reduce);
     }
     feedbackFrame = requestAnimationFrame(frameFX);
   }

@@ -358,6 +358,8 @@ function preview(follow = false) {
   const controls = canFlip
     ? btn(showFlip ? 'Initial decision' : 'Coin follow-up', 'preview(' + !showFlip + ')', 'quiet')
     : '';
+  $('#preview').dataset.follow = String(showFlip);
+  const tokens = showFlip ? ['accept', 'reject'] : ['a', 'b', 'coin'];
   $('#preview').innerHTML =
     '<div class="spread"><div class="eyebrow">Stage layout · ' +
     lang +
@@ -372,10 +374,15 @@ function preview(follow = false) {
     body +
     '</div>' +
     info +
+    '<div id="branchHint"></div>' +
     (showFlip ? t.follow : t.labels)
-      .map((x) => '<div class="button answer">' + esc(x) + '</div>')
+      .map(
+        (x, i) =>
+          `<button type="button" class="answer" onclick="playPreview(null,'${tokens[i]}')"><span aria-hidden="true">▶</span> ${esc(x)}</button>`,
+      )
       .join('') +
     '</div>';
+  branchHint();
   translateUI($('#preview'));
 }
 function designer() {
@@ -435,6 +442,8 @@ root.addEventListener('input', (e) => {
   remember();
   updateDirection();
   preview(k === 'coin' || k.startsWith('follow.'));
+  if (/^labels\.[01]$/.test(k))
+    $('#tracks').querySelectorAll('.track p')[Number(last)].textContent = obj[last];
   $('#title').textContent = study.title;
   if (k === 'title' && lang === 'EN') $('.side button.active').textContent = idx + 1 + '. ' + tr().title;
 });

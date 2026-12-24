@@ -12,6 +12,8 @@ A release freezes its authored package. Publishing a revision generates a differ
 
 ### Select feedback
 
+Select any response in the right-hand layout to jump straight to that branch. The coin and its follow-up use the scripted outcome. **Preview result** also opens this branch preview. If participant feedback is disabled or neutral, Studio labels this audition **Preview only**. Choose **Enable effects** to turn on Custom feedback for that case. **Play case** always follows the actual participant settings.
+
 Open **Feedback timeline**. Both final choices have their own tracks. Each row specifies a start and duration in seconds. Use **Preview result** to try a branch. Changing the illustration template resets its tracks. Editing a track switches to Custom. Sound duration caps playback. The strip previews motion silently. Use **Preview result** for the complete presentation.
 
 - Each sample choice has a three-frame sequence including the opening illustration. Two AI-assisted variations per choice were derived from the project's Unity artwork. Check details and continuity before research use. Earlier studies now use this renderer as well.

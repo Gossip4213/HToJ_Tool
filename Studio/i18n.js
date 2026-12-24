@@ -3,6 +3,10 @@
 const uiCodes = ['EN', 'ZH', 'JP', 'KR', 'DE', 'PL'];
 const lexicon = new Map(
   `
+Preview only|仅供预览|プレビューのみ|미리보기 전용|Nur Vorschau|Tylko podgląd
+Choose a response to preview its outcome.|点击选项，预览对应的结果演出。|選択肢を押すと結果を確認できます。|선택지를 눌러 결과를 미리 보세요.|Antwort wählen, um die Folge anzusehen.|Wybierz odpowiedź, aby zobaczyć wynik.
+Effects are off for participants. Branch previews only.|受试者演出已关闭。点击选项仅预览演出。|参加者への演出はオフです。分岐のプレビューのみです。|참가자 연출이 꺼져 있습니다. 분기 미리보기 전용입니다.|Effekte für Teilnehmende sind aus. Nur Zweigvorschau.|Efekty dla uczestników są wyłączone. Tylko podgląd ścieżki.
+Enable effects|启用演出|演出を有効にする|연출 켜기|Effekte aktivieren|Włącz efekty
 Timing & sound|时间与音效|タイミングと音|시간 및 사운드|Zeit und Ton|Czas i dźwięk
 Frames|导入图片序列|連番画像|이미지 시퀀스|Bildfolge|Sekwencja zdjęć
 Video|导入视频|動画|동영상|Video|Wideo
