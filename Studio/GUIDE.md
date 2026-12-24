@@ -1,6 +1,6 @@
 # HToJ Studio · A researcher's first study
 
-## Studio 2.3
+## Studio 2.4 preview
 
 Use the top language menu to localize the editor. **Translation** separately selects the case script. User-authored text, exported field names and some diagnostics retain their original language.
 
@@ -9,6 +9,20 @@ Use the top language menu to localize the editor. **Translation** separately sel
 In online Studio choose **Publish**. Sign in if asked. Choose **Demo** for a walkthrough with no responses, **Local JSON** for a participant-managed file, or **Study database** for explicit submission to this site's database. Enter the participant information, optional opening and closing dates in local time and your browser repeat preference. Choose **Create link** and then **Copy link**. Date limits also apply to submission. Leave time for participants to finish.
 
 A release freezes its authored package. Publishing a revision generates a different link. Save the matching .htoj package and renderer version. From **My releases** select **View responses** to fetch the current database records into Analysis. **Close study** stops the link and keeps earlier responses. For an offline draft, export .htoj, open online Studio, import it, then publish. See [operational limits](host/README.md).
+
+### Consent and debrief · 2.4 preview
+
+In **Publish**, enable **Use study-specific information**. This also works offline. Selecting **Study database** enables it automatically. Fill in the English sheet first, then add translations. Preview the participant text and check the language list. Partly translated sheets block study runs and publication. An absent translation displays a marked English fallback. Only recruit people who can understand the information presented.
+
+Keep purpose and risks short. The opening screen shows both, with procedures, access, withdrawal limits and contacts in expandable details. Include the time commitment, what is stored on this browser, who has access, where records go, risks, support and any limits on erasure after anonymisation. The agreement adds to the standard voluntary participation and behaviour recording notice. Update the sheet version after edits and retain the matching approved package. Confirm the wording and settings with your institution.
+
+The final explanation follows the closing scene. If a coin was used, the player discloses its scripted outcome here. Keep that explanation out of the opening unless your protocol requires it. Check both branches in **Run study**. **Play case** rehearses one scene and skips the consent flow.
+
+- **Decline** creates no response. **Stop** preserves progress. Use **Discard local session** to remove that copy. Shared devices require a cleanup procedure.
+- **Discard answers** clears the pending run. **Save results** creates a separate file. Only the submit button sends answers. An interrupted request might already have arrived. Retry the same session or use the private receipt. Clearing the browser cannot withdraw a submitted record.
+- Hosted collection starts with editable examples of 30 days in the active database and 7 days to withdraw, both counted from server receipt. Review them for each study. Zero withdrawal days disables codes. The window cannot exceed retention. These settings do not govern offline files, the optional local SQLite inbox, prior releases, external copies or backups.
+- With codes enabled, save the receipt privately. Open its link and enter the code before the deadline, even if recruitment has ended. Anyone with both can withdraw that response. A lost code cannot be recovered through Studio.
+- Under **View responses**, refresh the data, export JSON or delete a selected session. Recheck downloads and local analyses after a withdrawal. See [host operations](host/README.md) before enabling collection.
 
 ### Select feedback
 

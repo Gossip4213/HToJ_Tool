@@ -24,6 +24,7 @@ The Stage player accepts optional study-level portraits and localized interludes
 | study_hash, client | Web content revision and platform. Studio infers desktop for unmarked v2 records |
 | session_start, session_end, status | UTC start and completion or interruption. An end timestamp alone does not establish completion |
 | consent_version, collection | Web demo agreement version and local/server mode. No automatic proof of approved consent |
+| release_id, sheet_version, sheet_language, consented_at | Published link if applicable, information sheet version, actual sheet language and client ISO time of agreement. Older sessions may lack these values. |
 | dynamic_requested, pool | Web opt-in and allowed languages. Empty pool selects fixed mode |
 | assignment | Ordered Web array of trial ID, assigned language, actual presented language and fallback flag |
 | route | Ordered list of started cases in browser-stage. Conditional routes can skip planned assignments |
@@ -59,3 +60,7 @@ A case may include feedback with a scene, mode and two arrays a and b containing
 | Summary | study × version × revision × client × source × case × language | Completed decisions, final A count, delegations, latency denominator and median primary latency |
 
 The median excludes marked interrupted trials and missing times. Choice counts include completed decisions in incomplete sessions. Duplicate IDs retain the first record. Other issues do not automatically remove rows. Keep original files, document exclusion rules and check conflicts before analysis. Browser profile IDs change on a new run, so repeated visits by the same person are not detectable from them alone.
+
+## Consent event in 2.4
+
+A non-demo browser run records `consent` as the first event after opt-in, with the sheet language as `target_id`. The authored sheet is part of `study_hash`. Keep the matching package to resolve the version. A built-in offline notice uses the existing `demo-1` marker. The event documents an action on the client and cannot prove comprehension or identity. Client timestamps are separate from the server receipt clock. A receipt code belongs to the submission envelope only and is excluded from response JSON and CSV.
