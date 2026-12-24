@@ -1282,3 +1282,35 @@
     font-size: 13px;
   }
 }
+
+.entry .authorBook {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  color: #e9dbbd99;
+  border: none;
+  background: transparent;
+  transition: color .18s, background .18s;
+}
+.entry .authorBook:is(:hover,:focus-visible), .entry header:has(:popover-open) .authorBook {
+  color: #ffe3a3;
+  background: #f5cf8414;
+  outline-color: #f5cf84;
+}
+#authorCard {
+  inset: 66px 4vw auto auto;
+  margin: 0;
+  max-width: 92vw;
+  overflow-wrap: anywhere;
+  border: 1px solid #dac18c77;
+  border-radius: 10px;
+  background: #1b243b;
+  color: #fff6e8;
+  padding: 17px 22px;
+  box-shadow: 0 12px 40px #070d1f66;
+}
+#authorCard strong { display: block; font: 21px Georgia,serif; margin-bottom: 4px }
+#authorCard a { font-size: 14px; color: #f1d698; text-underline-offset: 4px }

@@ -811,6 +811,15 @@ async function setup() {
  <button ${isDemo() ? '' : 'disabled'} class="primary" id="start"  onclick="start()">${W(7)}</button></section>`,
     true,
   );
+  const author = { EN:'Author',ZH:'作者信息',JP:'作者情報',KR:'제작자 정보',DE:'Autor',PL:'Autor' }[ui] || 'Author';
+  $('header').insertAdjacentHTML('beforeend', `
+    <button class="authorBook" aria-label="${author}" title="${author}" popovertarget="authorCard">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+        <path d="M5 9q2-.5 4 .5M15 9.5q2-1 4-.5"/>
+      </svg>
+    </button>
+    <div popover id="authorCard"><strong>Xinbo Gao</strong><a href="mailto:simplegao4213@gmail.com">simplegao4213@gmail.com</a></div>`);
 }
 function discard() {
   if (confirm(W(19) + '?')) {
