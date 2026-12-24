@@ -14,6 +14,11 @@ public class TelemetryEvent
     public string target_id;
     public float duration_sec;
     public string extra_data;
+    public string trial_id;
+    public string presented_language;
+    public string choice_id;
+    public string final_choice;
+    public string coin_outcome;
 }
 
 [System.Serializable]
@@ -22,6 +27,9 @@ public class GameSession
     public string session_id;
     public string profile_id;
     public string game_version;
+    public string study_id = "three-dilemmas";
+    public string study_version = "2.0";
+    public string status = "incomplete";
     public string session_start;
     public string session_end;
     public List<TelemetryEvent> events = new List<TelemetryEvent>();
@@ -42,7 +50,7 @@ public class PlayerProfile
 [System.Serializable]
 public class TelemetryPayload
 {
-    public int schema_version = 1;
+    public int schema_version = 2;
     public PlayerProfile profile;
     public GameSession current_session;
 }
@@ -61,6 +69,11 @@ public class TelemetryManager : MonoBehaviour
     public string entryID_Timestamp = "entry.591917006";
     public string entryID_FullData = "entry.1734290061";
 
+    [Tooltip("Keep off for demonstrations. Enable only after external consent and endpoint configuration.")]
+    public bool enableStudyUpload = false;
+    private string trial = "";
+    private string language = "";
+    private bool sealedRun;
     private TelemetryPayload _payload;
     private string _localSavePath;
     private string _activeProfileId;
@@ -98,6 +111,8 @@ public class TelemetryManager : MonoBehaviour
 
     private void StartNewSession(string profileId)
     {
+        trial = language = "";
+        sealedRun = false;
         _activeProfileId = string.IsNullOrWhiteSpace(profileId)
             ? StoragePaths.CurrentProfileId
             : profileId;
@@ -108,7 +123,7 @@ public class TelemetryManager : MonoBehaviour
 
         _payload = new TelemetryPayload
         {
-            schema_version = 1,
+            schema_version = 2,
             profile = new PlayerProfile
             {
                 user_uuid = PlayerPrefs.GetString("PlayerUUID"),
@@ -126,6 +141,55 @@ public class TelemetryManager : MonoBehaviour
 
         SaveToLocal();
         Debug.Log($"[Telemetry] Session started: {_localSavePath}");
+    }
+
+    public void BeginRun(SubjectProfileData profile)
+    {
+        FinalizeCurrentSession();
+        StartNewSession(StoragePaths.CurrentProfileId);
+        UpdateSubjectProfile(profile);
+        LogEvent("session_start", "desktop");
+    }
+
+    public void RecordLoad(int slot)
+    {
+        if (sealedRun)
+        {
+            BeginRun(SubjectProfileService.LoadProfile(StoragePaths.CurrentProfileId, true));
+        }
+        LogEvent("load_game", $"slot_{slot}");
+    }
+
+    public void BeginTrial(string scene, string asset)
+    {
+        if (trial != "") LogEvent("trial_end", trial);
+        switch (scene)
+        {
+            case "Chapter0_Test": trial = "trolley"; break;
+            case "Chapter1_Test": trial = "heinz"; break;
+            case "Chapter2_Test": trial = "convoy"; break;
+            default: trial = language = ""; return;
+        }
+        language = asset.Substring(asset.LastIndexOf('_') + 1);
+        LogEvent("trial_start", trial);
+    }
+
+    public void RecordDecision(string text, float seconds, int index, int count)
+    {
+        if (sealedRun) return;
+        // Same order in all six compiled versions. Unknown layouts stay unclassified.
+        string id = count == 3 ? new[] { "a", "b", "coin" }[index]
+                  : count == 2 ? new[] { "accept", "reject" }[index] : "";
+        bool follow = count == 2;
+        string result = follow ? (trial == "convoy" ? "heads" : "tails") : "";
+        string final = follow ? ((result == "heads") == (index == 0) ? "a" : "b")
+                              : (id == "coin" ? "" : id);
+        LogEvent("choice_made", text, seconds, "ink_choice", id, final, result);
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (_payload != null && trial != "") LogEvent(focused ? "focus" : "blur", trial);
     }
 
     public void RefreshForCurrentProfile()
@@ -148,6 +212,7 @@ public class TelemetryManager : MonoBehaviour
         }
 
         RefreshForCurrentProfile();
+        if (sealedRun) return;
         _payload.profile.subject_id = profile.subjectId;
         _payload.profile.native_language = profile.nativeLanguage;
         _payload.profile.is_multilingual = profile.isMultilingual;
@@ -158,8 +223,10 @@ public class TelemetryManager : MonoBehaviour
         SaveToLocal();
     }
 
-    public void LogEvent(string type, string target, float duration = 0f, string extra = "")
+    public void LogEvent(string type, string target, float duration = 0f, string extra = "",
+        string choice = "", string final = "", string outcome = "")
     {
+        if (sealedRun) return;
         if (_payload == null || _payload.current_session == null)
         {
             InitTelemetry();
@@ -171,6 +238,8 @@ public class TelemetryManager : MonoBehaviour
             event_type = type,
             target_id = target,
             duration_sec = duration,
+            trial_id = trial, presented_language = language,
+            choice_id = choice, final_choice = final, coin_outcome = outcome,
             extra_data = extra
         };
 
@@ -203,6 +272,7 @@ public class TelemetryManager : MonoBehaviour
 
     public void UploadDataToServer()
     {
+        if (sealedRun) return;
         if (_payload == null)
         {
             Debug.LogWarning("[Telemetry] No payload is available to upload.");
@@ -210,7 +280,15 @@ public class TelemetryManager : MonoBehaviour
         }
 
         _payload.current_session.session_end = DateTime.UtcNow.ToString("o");
+        _payload.current_session.status = "complete";
+        sealedRun = true;
         SaveToLocal();
+        if (!enableStudyUpload) return;
+        if (_payload.current_session.events.Exists(e => e.event_type == "load_game"))
+        {
+            Debug.LogWarning("[Telemetry] Resumed desktop session retained for local review only.");
+            return;
+        }
 
         string anonymousInstallId = _payload.profile.user_uuid;
         string subjectId = _payload.profile.subject_id;
@@ -247,6 +325,7 @@ public class TelemetryManager : MonoBehaviour
 
     private void OnApplicationQuit()
     {
+        if (sealedRun) return;
         if (_payload == null)
         {
             return;

@@ -36,13 +36,13 @@ public class SaveLoadMenuController : MonoBehaviour
     {
         if (GameSystem.Instance == null)
         {
-            Debug.LogError("¡¾ÖÂÃü´íÎó¡¿GameSystem ²»´æÔÚ£¡ÇëÎñ±Ø´Ó MainMenu ³¡¾°¿ªÊ¼ÔËĞĞÓÎÏ·£¬·ñÔòÎŞ·¨´æ¶Áµµ£¡");
+            Debug.LogError("ã€è‡´å‘½é”™è¯¯ã€‘GameSystem ä¸å­˜åœ¨ï¼è¯·åŠ¡å¿…ä» MainMenu åœºæ™¯å¼€å§‹è¿è¡Œæ¸¸æˆï¼Œå¦åˆ™æ— æ³•å­˜è¯»æ¡£ï¼");
             return;
         }
 
         if (_isSaveMode)
         {
-            Debug.Log($"¡¾ÏµÍ³¡¿ÕıÔÚĞ´ÈëÊÀ½çÏßÖÁ²ÛÎ» {slotIndex}...");
+            Debug.Log($"ã€ç³»ç»Ÿã€‘æ­£åœ¨å†™å…¥ä¸–ç•Œçº¿è‡³æ§½ä½ {slotIndex}...");
             GameSystem.Instance.SaveGame(slotIndex);
 
             if (TelemetryManager.Instance != null) TelemetryManager.Instance.LogEvent("save_game", $"slot_{slotIndex}");
@@ -53,16 +53,16 @@ public class SaveLoadMenuController : MonoBehaviour
         {
             if (GameSystem.Instance.HasSaveFile(slotIndex))
             {
-                Debug.Log($"¡¾ÏµÍ³¡¿ÕıÔÚ¶ÁÈ¡²ÛÎ» {slotIndex}£¬ÖØÖÃÊÀ½çÏß...");
+                Debug.Log($"ã€ç³»ç»Ÿã€‘æ­£åœ¨è¯»å–æ§½ä½ {slotIndex}ï¼Œé‡ç½®ä¸–ç•Œçº¿...");
 
-                if (TelemetryManager.Instance != null) TelemetryManager.Instance.LogEvent("load_game", $"slot_{slotIndex}");
+                if (TelemetryManager.Instance != null) TelemetryManager.Instance.RecordLoad(slotIndex);
                 Time.timeScale = 1f;
 
                 GameSystem.Instance.LoadAndStartGame(slotIndex);
             }
             else
             {
-                Debug.Log("¡¾ÏµÍ³¡¿µ±Ç°²ÛÎ»ÊÇĞéÎŞµÄ£¬ÎŞ·¨¶ÁÈ¡£¡");
+                Debug.Log("ã€ç³»ç»Ÿã€‘å½“å‰æ§½ä½æ˜¯è™šæ— çš„ï¼Œæ— æ³•è¯»å–ï¼");
             }
         }
     }

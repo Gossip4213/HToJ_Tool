@@ -1,12 +1,8 @@
 -> prologue_intro
 
 === prologue_intro ===
-#speaker: Ambrose
-世界荒诞，但我们必须想象西西弗斯是快乐的。
-
-#speaker: The Judge
-审判开始。准备接受考验。
-这是一个电车测试。
-
+#speaker: Host
+欢迎参加本次研究。接下来，你会看到三个情境。
+你可以先查看相关信息，再做出选择。
 #load_scene: Chapter0_Test
 -> END

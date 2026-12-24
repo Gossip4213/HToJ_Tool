@@ -1,12 +1,8 @@
 -> prologue_intro
 
 === prologue_intro ===
-#speaker: Ambrose
-(Tutaj czekają mnie trzy próby.)
-
-#speaker: The Judge
-Niech rozpocznie się próba. Przygotuj się do testu.
-Zaczniemy od testu wagonika.
-
+#speaker: Host
+Witamy. Za chwilę zobaczysz trzy sytuacje.
+Przed podjęciem decyzji możesz sprawdzić dodatkowe informacje.
 #load_scene: Chapter0_Test
 -> END

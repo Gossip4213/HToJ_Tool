@@ -254,6 +254,13 @@ public class DialogueController : MonoBehaviour
         }
     }
 
+    public string InvestigationLabel(string id, string fallback)
+    {
+        foreach (Choice choice in story.currentChoices)
+            if (choice.tags != null && choice.tags.Contains("id:" + id)) return choice.text;
+        return fallback;
+    }
+
     public void StartStory()
     {
         SetSceneInteractionEnabled(false);
@@ -282,6 +289,7 @@ public class DialogueController : MonoBehaviour
             return;
         }
 
+        TelemetryManager.Instance?.BeginTrial(gameObject.scene.name, selectedJson.name);
         if (GameSystem.Instance != null && GameSystem.Instance.isLoadingFromSave)
         {
             story = new Story(selectedJson.text);
@@ -472,7 +480,15 @@ public class DialogueController : MonoBehaviour
 
         if (TelemetryManager.Instance != null)
         {
-            TelemetryManager.Instance.LogChoiceHesitation(choiceText, hesitationDuration);
+            // Only ordinary options count. Investigation links are hidden from the choice row.
+            int position = 0, count = 0;
+            for (int i = 0; i < story.currentChoices.Count; ++i)
+            {
+                if (IsInvestigationChoice(story.currentChoices[i])) continue;
+                if (i < index) position++;
+                count++;
+            }
+            TelemetryManager.Instance.RecordDecision(choiceText, hesitationDuration, position, count);
         }
 
         story.ChooseChoiceIndex(index);

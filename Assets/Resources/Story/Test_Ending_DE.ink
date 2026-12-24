@@ -1,20 +1,9 @@
 -> ending_phase
 
 === ending_phase ===
-#speaker: The Judge
-Die Simulation ist vorbei. Deine Entscheidungen wurden gewogen, und dein Zögern wurde aufgezeichnet.
-
-#speaker: Ambrose
-Das war alles?
-
-#speaker: The Judge
-Vielleicht. Aber die Daten lügen nie. Danke für deine Teilnahme an dieser Beobachtung.
-
+#speaker: Host
+Vielen Dank für Ihre Teilnahme.
 #action: upload_data
-
-#speaker: System
-(Aufzeichnungen werden hochgeladen...)
-
-
+Die Studie ist beendet.
 #load_scene: MainMenu
 -> END

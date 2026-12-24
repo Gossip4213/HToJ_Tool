@@ -217,6 +217,7 @@ public class MainMenuController : MonoBehaviour
             GameSystem.Instance.BeginNewGame();
         }
 
+        TelemetryManager.Instance?.BeginRun(SubjectProfileService.LoadProfile(currentProfile, true));
         Debug.Log($"[System] Starting a new game for {currentProfile}.");
         UnityEngine.SceneManagement.SceneManager.LoadScene("Prologue");
     }

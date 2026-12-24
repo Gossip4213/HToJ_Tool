@@ -1,9 +1,9 @@
 -> trolley_hub
 
 === trolley_hub ===
-#speaker: The Judge
+#speaker: Host
 #bgm: Dilemma
-Ambrose, spójrz na tory poniżej.
+
 Rozpędzony wagonik jedzie w stronę pięciu robotników na głównym torze. Nie zdążą zejść z toru.
 Obok ciebie znajduje się dźwignia, która skieruje wagonik na boczny tor, gdzie stoi jeden robotnik.
 -> trolley_choice
@@ -14,80 +14,49 @@ Co należy zrobić?
 
 // ------------------------------------------------------------
 + #id:Lever [dźwignia]
-    #speaker: Ambrose
-    Mechanizm jest prosty: jeden ruch zmienia to, kto zostaje wystawiony na niebezpieczeństwo.
-    Pociągnięcie jej uczyniłoby zmianę kierunku świadomym działaniem. Pozostawienie jej nietkniętej pozwoliłoby obecnemu biegowi wydarzeń trwać dalej.
+    #speaker: Participant
+    Dźwignia przestawia zwrotnicę. Nie zatrzyma wagonika.
     -> trolley_choice
 
 + #id:TheFive [pięciu robotników]
-    #speaker: Ambrose
-    Pięć osób jest uwięzionych na głównym torze. Każda z nich ma takie samo bezpośrednie prawo do przeżycia jak osoba na bocznym torze.
+    #speaker: Participant
+    Pięć osób pracuje na głównym torze. Nie zdążą z niego zejść.
     -> trolley_choice
 
 + #id:TheOne [robotnik na bocznym torze]
-    #speaker: Ambrose
-    Jedna osoba stoi na bocznym torze, obecnie poza drogą wagonika.
-    Skierowanie wagonika na ten tor naraziłoby ją na niebezpieczeństwo, aby ocalić pięciu.
+    #speaker: Participant
+    Na bocznym torze pracuje jedna osoba. Wagonik wjedzie tam tylko po pociągnięciu dźwigni.
     -> trolley_choice
 
 + #id:SilverCoin [moneta]
-    #speaker: Ambrose
-    Zupełnie zwyczajna.
+    #speaker: Participant
+    Moneta ma dwie strony. Po rzucie możesz zdecydować, czy zastosować się do wyniku.
     -> trolley_choice
 
 * [Pociągnąć dźwignię, skierować wagonik na inny tor]
-    #speaker: Ambrose
-    Skieruję go na inny tor. Jedna osoba umrze, ale inaczej pięć osób zginie na obecnym torze.
-    #speaker: The Judge
-    Interweniujesz i zmniejszasz liczbę śmierci, czyniąc zarazem śmierć pojedynczego robotnika konsekwencją własnego działania.
     -> end_dilemma
 
 * [Zostawić dźwignię]
-    #speaker: Ambrose
-    Nie skieruję wagonika na inny tor. Pięciu pozostanie w niebezpieczeństwie, ale nie postawię robotnika z bocznego toru na jego drodze.
-    #speaker: The Judge
-    Zachowujesz istniejący bieg wydarzeń i unikasz użycia jednej osoby jako środka do uratowania innych, dopuszczając jednocześnie pięć możliwych do uniknięcia śmierci.
     -> end_dilemma
 
 * [Rzucić monetą]
-    #speaker: Ambrose
+    #speaker: Host
     Orzeł: pociągnąć dźwignię. Reszka: zostawić ją nietkniętą.
-    #speaker: The Judge
-    Procedura jest bezstronna, ale wybór procedury nadal jest decyzją moralną.
     -> coin_result
 
-// ------------------------------------------------------------
-
 === coin_result ===
-#speaker: Ambrose
+#speaker: Host
 (Moneta obraca się w powietrzu i uderza o metalową obudowę.)
 Reszka. Zgodnie z zasadą, którą wybrałem, powinienem zostawić dźwignię nietkniętą.
 
-#speaker: The Judge
-Wynik cię nie zmusza. Zwraca ci tylko decyzję w formie, za którą zgodziłeś się podążyć.
-
 * [Podążyć za wynikiem, zostawić dźwignię nietkniętą]
-    #speaker: Ambrose
-    Wybrałem procedurę, zanim poznałem wynik. Podążę za nią, choć pięć osób umrze.
-    #speaker: The Judge
-    Widzę.
     -> end_dilemma
 
 * [Odrzucić go, pociągnąć dźwignię]
-    #speaker: Ambrose
-    Użyłem przypadku, aby nie faworyzować żadnej strony, ale nie jestem gotów zaakceptować tego wyniku. Pociągnę dźwignię.
-    #speaker: The Judge
-    Widzę.
     -> end_dilemma
 
-// ------------------------------------------------------------
-
 === end_dilemma ===
-#speaker: The Judge
-Decyzja została podjęta.
-
-#speaker: Ambrose
-(Dźwięk kół i metalu wraca nagle, cały naraz.)
-
+#speaker: Host
+Zapisano Twój wybór.
 #load_scene: Chapter1_Test
 -> END

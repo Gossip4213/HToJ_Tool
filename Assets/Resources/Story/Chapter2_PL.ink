@@ -3,7 +3,7 @@
 -> robin_hood_intro
 
 === robin_hood_intro ===
-#speaker: The Judge
+#speaker: Host
 #bgm: Dilemma
 Surowa zima zniszczyła plony w całym hrabstwie.
 Konwój podatkowy wiezie liczne srebrne marki do stolicy. Większość pieniędzy zebrano od wielkich właścicieli ziemskich, a resztę od kupców, z opłat dzierżawnych i targowych.
@@ -14,99 +14,65 @@ Jeśli konwój pojedzie dalej, roboty publiczne mogą przebiegać zgodnie z plan
 Szeryf odmówił przekierowania funduszy, argumentując, że są one prawnie oznaczone na konkretny cel i że zmiana budżetu mogłaby sprowadzić kary ze strony Korony.
 Czy Robin Hood powinien przejąć konwój i rozdzielić pieniądze?
 
-#speaker: Ambrose
-Jedna decyzja odpowiada na natychmiastową potrzebę, zabierając środki z ich zgodnego z prawem przeznaczenia.
-Druga chroni instytucje publiczne i przyszłe bezpieczeństwo, pozostawiając obecną sytuację kryzysową niewystarczająco zaadresowaną.
--> robin_hood_hub
 
-=== robin_hood_hub ===
-#speaker: Ambrose
-(Te same pieniądze nie mogą zaspokoić obu roszczeń. Powinienem sprawdzić, kto ponosi koszt każdej decyzji.)
+-> hub
+
+=== hub ===
+Przed podjęciem decyzji możesz sprawdzić dodatkowe informacje.
 
 + #id:Convoy [Sprawdzić konwój podatkowy]
-    #speaker: Ambrose
-    Konwój przewozi pieniądze zebrane zgodnie z prawem hrabstwa.
-    Niektórzy płatnicy mogą udźwignąć stratę. Inni to drobni kupcy i dzierżawcy, którzy już zapłacili więcej, niż mogli łatwo oddać.
-    -> robin_hood_hub
+    #speaker: Participant
+    Konwój przewozi podatki od właścicieli ziemskich, kupców i dzierżawców oraz opłaty targowe.
+    -> hub
 
 + #id:ReliefList [Przejrzeć parafialną listę pomocy]
-    #speaker: Ambrose
-    Lista zawiera gospodarstwa, którym zostało niewiele jedzenia. W kilku są dzieci, osoby starsze albo mieszkańcy zbyt chorzy, by pracować.
-    Szacunki są wiarygodne, ale rozdanie pieniędzy teraz nie stworzyłoby trwałego systemu pomocy.
-    -> robin_hood_hub
+    #speaker: Participant
+    Lista obejmuje gospodarstwa z niewielkimi zapasami żywności. W niektórych są dzieci, seniorzy lub osoby niezdolne do pracy z powodu choroby.
+    -> hub
 
 + #id:BridgeLedger [Przejrzeć rachunki mostu i strażników]
-    #speaker: Ambrose
-    Most jest główną drogą dla miejscowej ludności. Inżynierowie ostrzegają, że kolejna powódź może uczynić go nieprzejezdnym bez napraw.
-    Strażnicy chronią kupców i podróżnych, choć ich służba pomaga także egzekwować ten sam system podatkowy, któremu sprzeciwia się Robin Hood.
-    -> robin_hood_hub
+    #speaker: Participant
+    Most jest główną przeprawą w okolicy. Budżet obejmuje remont oraz dwa miesiące wynagrodzenia straży drogowej.
+    -> hub
 
 + #id:SheriffOrder [Przeczytać pisemną odmowę szeryfa]
-    #speaker: Ambrose
-    Szeryf postępuje zgodnie z legalnym budżetem i mógłby zostać usunięty lub ukarany za jego przekierowanie.
-    Jego odmowa chroni porządek instytucjonalny, ale nie zapewnia na czas pomocy gospodarstwom wymienionym na liście.
-    -> robin_hood_hub
+    #speaker: Participant
+    Szeryf odmówił przesunięcia środków, powołując się na budżet i możliwe kary.
+    -> hub
 
 + #id:SilverCoin [Obejrzeć monetę]
-    #speaker: Ambrose
-    Moneta mogłaby wybrać między natychmiastową pomocą a przypisanymi robotami publicznymi, nie faworyzując żadnej strony.
-    Nie potrafiłaby wyjaśnić, dlaczego przegrane roszczenie ma ponieść koszt.
-    -> robin_hood_hub
+    #speaker: Participant
+    Moneta ma dwie strony. Po rzucie możesz zdecydować, czy zastosować się do wyniku.
+    -> hub
 
 * [Przejąć konwój, rozdzielić pieniądze]
-    #speaker: Ambrose
-    Przejmę go. Zimowy kryzys jest natychmiastowy, a pieniądze mogą teraz zapobiec poważnej krzywdzie.
-    #speaker: The Judge
-    Zaspokajasz pilne potrzeby, unieważniając prawo, własność i przyszły cel budżetu. Gospodarstwa otrzymują pomoc, podczas gdy most, strażnicy i płatnicy ponoszą ryzyko.
     #action: meta_robin_hood_seized
-    -> robin_hood_end
+    -> end_dilemma
 
 * [Pozwolić konwojowi jechać dalej]
-    #speaker: Ambrose
-    Pozwolę mu przejechać. Fundusze zebrano na wspólną infrastrukturę i bezpieczeństwo, a zabranie ich przeniosłoby kryzys na inne społeczności.
-    #speaker: The Judge
-    Zachowujesz legalny podział środków i przyszłe dobra publiczne, akceptując, że istniejący proces pomocy może dla niektórych gospodarstw nadejść za późno.
     #action: meta_robin_hood_allowed
-    -> robin_hood_end
+    -> end_dilemma
 
 * [Rzucić monetą]
-    #speaker: Ambrose
+    #speaker: Host
     Orzeł: przejąć i rozdzielić pieniądze. Reszka: pozwolić konwojowi jechać dalej.
-    #speaker: The Judge
-    Moneta daje obu roszczeniom równą szansę.
-    -> robin_hood_coin_result
+    -> coin_result
 
-// ------------------------------------------------------------
-
-=== robin_hood_coin_result ===
-#speaker: Ambrose
+=== coin_result ===
+#speaker: Host
 (Moneta ląduje orłem do góry.)
 Zgodnie z zasadą, którą wybrałem, Robin Hood powinien przejąć konwój.
 
-#speaker: The Judge
-Możesz podążyć za procedurą albo ją odrzucić. Każda decyzja ujawni, jaką rolę naprawdę odegrała moneta.
-
 * [Podążyć za wynikiem, przejąć konwój]
-    #speaker: Ambrose
-    Podążę za wynikiem. Fundusze zostaną rozdzielone, a ja akceptuję, że most i system dróg mogą ucierpieć później.
-    #speaker: The Judge
-    Szanujesz bezstronną procedurę i dostarczasz natychmiastową pomoc.
     #action: meta_robin_hood_coin_seized
-    -> robin_hood_end
+    -> end_dilemma
 
 * [Odrzucić go, pozwolić konwojowi jechać dalej]
-    #speaker: Ambrose
-    Nie pozwolę, by moneta przekierowała środki publiczne. Konwój pojedzie dalej, a ja akceptuję krzywdę, jaką może spowodować opóźniona pomoc.
-    #speaker: The Judge
-    Unieważniasz procedurę, aby zachować prawo i publiczne planowanie.
     #action: meta_robin_hood_coin_overridden
-    -> robin_hood_end
+    -> end_dilemma
 
-// ------------------------------------------------------------
-
-=== robin_hood_end ===
-#speaker: The Judge
-Trzecia decyzja została zapisana.
-
+=== end_dilemma ===
+#speaker: Host
+Zapisano Twój wybór.
 #load_scene: Test_ending
 -> END

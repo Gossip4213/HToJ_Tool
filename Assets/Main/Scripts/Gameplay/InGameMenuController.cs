@@ -56,6 +56,7 @@ public class InGameMenuController : MonoBehaviour
     public void PauseGame()
     {
         isPaused = true;
+        TelemetryManager.Instance?.LogEvent("pause", "menu");
         if (pauseMenuPanel != null)
         {
             pauseMenuPanel.SetActive(true);
@@ -67,6 +68,7 @@ public class InGameMenuController : MonoBehaviour
     public void ResumeGame()
     {
         isPaused = false;
+        TelemetryManager.Instance?.LogEvent("resume", "menu");
         if (pauseMenuPanel != null)
         {
             pauseMenuPanel.SetActive(false);
