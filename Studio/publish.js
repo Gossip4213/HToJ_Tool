@@ -2,7 +2,8 @@
 const launch = new URLSearchParams(location.search);
 const releaseId = launch.get('study');
 const onlineStudio = '__STUDIO_ADDRESS__';
-const hosted = typeof document !== 'undefined' && !!document.querySelector('meta[name="htoj-host"]');
+const hosted =
+  typeof document !== 'undefined' && !!document.querySelector('meta[name="htoj-host"]');
 const api = '/api/htoj/';
 let release = null;
 const isDemo = () => release?.mode === 'demo';
@@ -22,14 +23,17 @@ async function apiCall(path, payload) {
       : {}),
   });
   if (!r.ok)
-    throw Error(
-      r.status === 401
-        ? 'Sign in to publish'
-        : r.status === 413
-          ? 'Study limit 12 MB'
-          : r.status === 422
-            ? 'Check dates and information sheet'
-            : 'Study unavailable',
+    throw Object.assign(
+      Error(
+        r.status === 401
+          ? 'Sign in to publish'
+          : r.status === 413
+            ? 'Study limit 12 MB'
+            : r.status === 422
+              ? 'Check dates and information sheet'
+              : 'Study unavailable',
+      ),
+      { status: r.status },
     );
   return r.json();
 }
@@ -42,15 +46,13 @@ async function publication() {
     .map(([v, l]) => `<option value="${v}">${l}</option>`)
     .join('');
   layout(`<div class="spread"><h1>Publish & collect</h1>${btn('Export .htoj', 'exportStudy()')}</div>
- <div class="releaseGrid"><section class="card"><div class="eyebrow">${T('Version')} ${esc(study.version)}</div>
+ ${policyPanel()}<div class="releaseGrid"><section class="card"><div class="eyebrow">${T('Version')} ${esc(study.version)}</div>
  <h2 data-literal>${esc(study.title)}</h2>${
    hosted
      ? `<form id="releaseForm">
  <label>Response destination<select id="destination">${modes}</select></label>
  <div class="pairs"><label>Opens<input type="datetime-local" id="opens"></label><label>Closes<input type="datetime-local" id="closes"></label></div>
  <label><input id="repeat" type="checkbox" checked>Allow repeats on this browser</label>
- <label>Participant information<textarea rows="4" maxlength="5000" id="sheet"></textarea></label>
- <p class="small">Server collection requires an information sheet, including contact and retention details. Participants submit explicitly.</p>
  <p>Each link freezes this version. Anyone with the link can see the materials. Dates use your local time.</p>
  <button class="primary" id="createLink">Create link</button><div id="published" aria-live="polite"></div></form>`
      : `<p>Export .htoj here, then import it in online Studio to publish.</p>${access}`
@@ -61,11 +63,18 @@ async function publication() {
     const demo = $('#destination').value === 'demo';
     $('#repeat').disabled = demo;
     if (demo) $('#repeat').checked = true;
-    $('#sheet').required = $('#destination').value === 'server';
+    if ($('#destination').value === 'server' && !study.ethics) {
+      $('#usePolicy').click();
+      $('#sheetVersion').focus();
+    }
   };
   $('#destination').onchange();
   $('#releaseForm').onsubmit = async (e) => {
     e.preventDefault();
+    if ($('#destination').value === 'server' && !study.ethics) {
+      toast(T('Check the study information in Publish.'));
+      return;
+    }
     if (!valid()) return;
     const b = $('#createLink');
     b.disabled = true;
@@ -73,7 +82,7 @@ async function publication() {
       const result = await apiCall('mine', {
         study,
         mode: $('#destination').value,
-        notice: $('#sheet').value.trim(),
+        notice: '',
         opens: Date.parse($('#opens').value) || 0,
         closes: Date.parse($('#closes').value) || 0,
         repeat: $('#repeat').checked,
@@ -129,19 +138,10 @@ async function endRelease(id) {
     toast(T(e.message));
   }
 }
-async function loadResponses(id) {
-  const all = [];
-  try {
-    for (;;) {
-      const rows = await apiCall(id + '/responses?offset=' + all.length);
-      all.push(...rows);
-      if (rows.length < 10) break;
-    }
-    page = 'Analysis';
-    replaceData(all);
-  } catch (e) {
-    toast(T(e.message));
-  }
+function loadResponses(id) {
+  page = 'Analysis';
+  replaceData([]);
+  return refreshHosted(id);
 }
 async function openLink() {
   try {
@@ -198,3 +198,78 @@ async function portableDOM() {
   }
   return doc;
 }
+
+// Keep hosted views separate from file imports. A withdrawal invalidates all derived tables.
+let viewedRelease = null,
+  refreshSerial = 0;
+async function refreshHosted(id, action) {
+  const serial = ++refreshSerial;
+  const rows = [];
+  try {
+    do {
+      const batch = await apiCall(id + '/responses?offset=' + rows.length);
+      rows.push(...batch);
+      if (batch.length < 10) break;
+    } while (true);
+    if (
+      serial !== refreshSerial ||
+      page !== 'Analysis' ||
+      document.body.classList.contains('entry')
+    )
+      return;
+    const changed = JSON.stringify(rows) !== JSON.stringify(uploads);
+    if (changed || viewedRelease !== id) {
+      const selected = tab,
+        language = filterLanguage,
+        trial = filterTrial;
+      replaceData(rows, id);
+      if (action) {
+        filterLanguage = language;
+        filterTrial = trial;
+        changeTab(selected);
+      }
+    }
+    action?.();
+  } catch (err) {
+    if (serial !== refreshSerial) return;
+    if (viewedRelease === id && page === 'Analysis') replaceData([]);
+    toast(T(err.message));
+  }
+}
+function ownerActions() {
+  if (!viewedRelease) return '';
+  return `<div class="row">${btn('Refresh', 'refreshHosted(viewedRelease)')}${btn('JSON', 'refreshHosted(viewedRelease,downloadRecords)')}
+ ${
+   uploads.length
+     ? `<details><summary>${T('Delete response')}</summary><select aria-label="Session" id="removeSid">${uploads.map((r) => `<option>${esc(r.current_session.session_id)}</option>`).join('')}</select>
+ ${btn(T('Delete response'), 'deleteRecord()', 'quiet')}</details>`
+     : ''
+ }</div>`;
+}
+function downloadRecords() {
+  download(viewedRelease + '.json', JSON.stringify(uploads), 'application/json');
+}
+async function deleteRecord() {
+  const id = viewedRelease,
+    sid = $('#removeSid').value;
+  if (!confirm(T('Delete response') + ' · ' + sid + '? ' + T('Cannot be undone.'))) return;
+  try {
+    await apiCall(id + '/delete', { sid });
+    if (viewedRelease !== id) return;
+    replaceData([]);
+    await refreshHosted(id);
+  } catch (err) {
+    toast(T(err.message));
+  }
+}
+function syncVisible() {
+  if (
+    viewedRelease &&
+    page === 'Analysis' &&
+    !document.hidden &&
+    !document.body.classList.contains('entry')
+  )
+    refreshHosted(viewedRelease);
+}
+document.addEventListener('visibilitychange', syncVisible);
+setInterval(syncVisible, 60000);

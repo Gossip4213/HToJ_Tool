@@ -1314,3 +1314,30 @@
 }
 #authorCard strong { display: block; font: 21px Georgia,serif; margin-bottom: 4px }
 #authorCard a { font-size: 14px; color: #f1d698; text-underline-offset: 4px }
+
+/* Keep exit actions legible against the ivory participant card. */
+.entry .card .quiet {
+  color: #354160;
+  border-color: #b5b3b0;
+}
+.entry .card .row:has(#start) {
+  margin-top: 16px;
+  align-items: stretch;
+}
+.entry .card #start {
+  flex: 1 1 7em;
+  width: auto;
+  margin: 0;
+}
+.entry .card #start + button {
+  flex: 1 1 7em;
+}
+.entry .run > :only-child {
+  grid-column: 1 / -1;
+  width: min(100%, 540px);
+  justify-self: center;
+}
+.entry .card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

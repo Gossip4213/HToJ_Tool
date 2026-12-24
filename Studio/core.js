@@ -1,7 +1,25 @@
 'use strict';
-const languages = { EN: 'English', ZH: '中文', JP: '日本語', KR: '한국어', DE: 'Deutsch', PL: 'Polski' };
+const languages = {
+  EN: 'English',
+  ZH: '中文',
+  JP: '日本語',
+  KR: '한국어',
+  DE: 'Deutsch',
+  PL: 'Polski',
+};
 const validId = (s) => typeof s === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(s);
 const hasText = (s) => typeof s === 'string' && s.trim().length > 0;
+const sheetKeys = [
+  'purpose',
+  'procedure',
+  'risk',
+  'use',
+  'contact',
+  'withdrawal',
+  'consent',
+  'debrief',
+];
+const completeSheet = (t) => sheetKeys.every((k) => hasText(t?.[k]));
 function validate(p, draft = false) {
   const must = (ok, msg) => {
     if (!ok) throw Error(msg);
@@ -10,7 +28,10 @@ function validate(p, draft = false) {
     p?.format === 'htoj-2' && validId(p.id) && hasText(p.version) && hasText(p.title),
     'Check study ID, title and version.',
   );
-  must(Array.isArray(p.cases) && p.cases.length > 0 && p.cases.length <= 100, '1–100 cases required.');
+  must(
+    Array.isArray(p.cases) && p.cases.length > 0 && p.cases.length <= 100,
+    '1–100 cases required.',
+  );
   for (const pair of Object.values(p.portraits || {}))
     for (const img of Object.values(pair)) {
       must(
@@ -22,6 +43,40 @@ function validate(p, draft = false) {
     must(
       Object.hasOwn(languages, l) && Object.values(book).every((x) => typeof x === 'string'),
       'Invalid opening or closing.',
+    );
+  }
+  const e = p.ethics;
+  if (e !== undefined) {
+    const message = 'Check the study information in Publish.';
+    must(
+      typeof e?.version === 'string' &&
+        e.version.length <= 64 &&
+        Number.isInteger(e.keep) &&
+        Number.isInteger(e.window) &&
+        e.sheets?.EN,
+      message,
+    );
+    for (const [l, t] of Object.entries(e.sheets)) {
+      must(
+        Object.hasOwn(languages, l) &&
+          t &&
+          typeof t === 'object' &&
+          !Array.isArray(t) &&
+          Object.entries(t).every(
+            ([k, v]) => sheetKeys.includes(k) && typeof v === 'string' && v.length <= 5000,
+          ),
+        message,
+      );
+      must(draft || completeSheet(t), message);
+    }
+    must(
+      draft ||
+        (hasText(e.version) &&
+          e.keep >= 1 &&
+          e.keep <= 36500 &&
+          e.window >= 0 &&
+          e.window <= e.keep),
+      message,
     );
   }
   const ids = new Set();
@@ -116,7 +171,9 @@ function plan(p, native, others, pool, random = Math.random) {
       : known.includes('EN')
         ? 'EN'
         : others.find((x) => Object.hasOwn(languages, x)) || 'EN';
-  const eligible = [...new Set(pool.filter((l) => known.includes(l) && Object.hasOwn(languages, l)))];
+  const eligible = [
+    ...new Set(pool.filter((l) => known.includes(l) && Object.hasOwn(languages, l))),
+  ];
   return p.cases.map((c) => {
     const assigned = eligible.length ? eligible[Math.floor(random() * eligible.length)] : base;
     const actual = [assigned, base, 'EN', ...known].find((l) => Object.hasOwn(c.translations, l));
@@ -257,6 +314,10 @@ function analyse(payloads) {
       dynamic_requested: s.dynamic_requested,
       pool: JSON.stringify(s.pool || []),
       consent: s.consent_version,
+      release_id: s.release_id,
+      sheet_version: s.sheet_version,
+      sheet_language: s.sheet_language,
+      consented_at: s.consented_at,
     });
     if (s.status !== 'complete') flag('Incomplete or unverified completion');
     if (p.schema_version !== 2) flag('Legacy schema · no inferred choice IDs');
@@ -324,20 +385,23 @@ function analyse(payloads) {
       if (['load_game', 'resume_session'].includes(e.event_type))
         flag('Reload or resume · review timing');
       if (!t) {
-        if (e.event_type === 'choice_made' && p.schema_version === 2) flag('Choice outside a trial');
+        if (e.event_type === 'choice_made' && p.schema_version === 2)
+          flag('Choice outside a trial');
         continue;
       }
       if (e.trial_id && e.trial_id !== t.trial_id) flag('Case changed during trial');
       if (e.presented_language && e.presented_language !== t.language)
         flag('Language changed during trial');
-      if (['pause', 'blur', 'resume_session', 'load_game'].includes(e.event_type)) t.interrupted = true;
+      if (['pause', 'blur', 'resume_session', 'load_game'].includes(e.event_type))
+        t.interrupted = true;
       if (e.event_type === 'investigate_object') {
         t.inspections++;
         t.sequence += (t.sequence ? ' > ' : '') + e.target_id;
       }
       if (e.event_type === 'info_visible' && Number.isFinite(e.duration_sec))
         t.info_visible_sec += e.duration_sec;
-      if (e.event_type === 'hover' && Number.isFinite(e.duration_sec)) t.hover_sec += e.duration_sec;
+      if (e.event_type === 'hover' && Number.isFinite(e.duration_sec))
+        t.hover_sec += e.duration_sec;
       if (e.event_type === 'choice_made') {
         const id = e.choice_id,
           secondary = ['accept', 'reject'].includes(id);

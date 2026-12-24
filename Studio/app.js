@@ -84,11 +84,12 @@ root.addEventListener('pointerdown', (e) => {
   };
 });
 const uid = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(
-    '',
-  );
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+    b.toString(16).padStart(2, '0'),
+  ).join('');
 const now = () => new Date().toISOString();
-const btn = (label, fn, cls = '') => `<button class="${cls}" onclick="${fn}">${esc(label)}</button>`;
+const btn = (label, fn, cls = '') =>
+  `<button class="${cls}" onclick="${fn}">${esc(label)}</button>`;
 const checked = (x) => (x ? 'checked' : '');
 const langs = (l) =>
   Object.entries(languages)
@@ -140,7 +141,11 @@ function download(name, data, type = 'application/json') {
 }
 const params = new URLSearchParams(location.search);
 const participantOnly =
-  !!releaseId || launch.has('demo') || params.has('run') || typeof embeddedStudy !== 'undefined';
+  launch.has('withdraw') ||
+  !!releaseId ||
+  launch.has('demo') ||
+  params.has('run') ||
+  typeof embeddedStudy !== 'undefined';
 let study = clone(example),
   idx = 0,
   lang = 'EN',
@@ -190,6 +195,13 @@ function layout(body, run = false) {
   }
 }
 function go(p) {
+  ++refreshSerial;
+  if (viewedRelease && p !== 'Analysis') {
+    viewedRelease = null;
+    uploads = [];
+    data = undefined;
+    visible = [];
+  }
   page = p;
   activeRun = null;
   if (page === 'Designer') designer();
@@ -201,7 +213,7 @@ function valid() {
     validate(study);
     return true;
   } catch (e) {
-    toast(e.message);
+    toast(T(e.message));
     return false;
   }
 }
@@ -287,7 +299,9 @@ function translate(l) {
   lang = l;
   if (!tr()) {
     if (
-      !confirm(T('Start a translation using English as a draft? Replace all text before distribution.'))
+      !confirm(
+        T('Start a translation using English as a draft? Replace all text before distribution.'),
+      )
     ) {
       lang = 'EN';
       designer();
@@ -445,7 +459,8 @@ root.addEventListener('input', (e) => {
   if (/^labels\.[01]$/.test(k))
     $('#tracks').querySelectorAll('.track p')[Number(last)].textContent = obj[last];
   $('#title').textContent = study.title;
-  if (k === 'title' && lang === 'EN') $('.side button.active').textContent = idx + 1 + '. ' + tr().title;
+  if (k === 'title' && lang === 'EN')
+    $('.side button.active').textContent = idx + 1 + '. ' + tr().title;
 });
 function approveTranslation() {
   delete tr().draft;
@@ -550,7 +565,7 @@ const words = {
     'Submit to this study server',
     'Submitted',
     'Submission failed. Save your file or try again.',
-    'Record locally and allow submission to this study server.',
+    'Saved on this device. You decide whether to submit at the end.',
     'Local saving unavailable. Keep this page open.',
   ],
   ZH: [
@@ -582,7 +597,7 @@ const words = {
     '提交至本研究服务器',
     '提交成功',
     '提交失败，请保存文件或重试。',
-    '数据保存在本地，可提交至本研究服务器。',
+    '暂存于本机，结束时由你决定是否提交。',
     '无法本地保存，请保持页面打开。',
   ],
   DE: [
@@ -614,7 +629,7 @@ const words = {
     'An Studienserver senden',
     'Gesendet',
     'Fehler. Datei speichern oder erneut versuchen.',
-    'Lokale Speicherung und Übermittlung an den Studienserver möglich.',
+    'Lokal gespeichert. Am Ende entscheiden Sie über die Abgabe.',
     'Lokales Speichern nicht möglich. Seite geöffnet lassen.',
   ],
   PL: [
@@ -646,7 +661,7 @@ const words = {
     'Wyślij na serwer badania',
     'Wysłano',
     'Błąd. Zapisz plik lub spróbuj ponownie.',
-    'Zapis lokalny z możliwością przesłania na serwer badania.',
+    'Zapis na urządzeniu. Na końcu zdecydujesz o przesłaniu odpowiedzi.',
     'Nie można zapisać. Nie zamykaj strony.',
   ],
   JP: [
@@ -678,7 +693,7 @@ const words = {
     '研究用サーバーに送信',
     '送信済み',
     '送信できません。保存するか再試行してください。',
-    '端末に保存し、研究用サーバーに送信できます。',
+    '端末に一時保存されます。終了時に送信するか選べます。',
     '保存できません。ページを閉じないでください。',
   ],
   KR: [
@@ -710,7 +725,7 @@ const words = {
     '연구 서버에 제출',
     '제출 완료',
     '제출 실패. 저장하거나 다시 시도하세요.',
-    '로컬에 저장하고 연구 서버에 제출할 수 있습니다.',
+    '기기에 임시 저장되며 마지막에 제출 여부를 정합니다.',
     '저장할 수 없습니다. 페이지를 닫지 마세요.',
   ],
 };
@@ -807,19 +822,26 @@ async function setup() {
  )}
  ${others.length ? '<label><input id="dynamic" type="checkbox" ' + checked(dynamic) + ' onchange="dynamic=this.checked;setup()">' + W(4) + '</label>' : ''}
  ${dynamic ? '<div class="info">' + W(5) + boxes(known, 'pool', pool) + '</div>' : ''}
- <hr>${release?.notice ? '<p style="white-space:pre-wrap">' + esc(release.notice) + '</p>' : ''}<p>${isDemo() ? T('Demo only. No answers are saved or submitted.', ui) : W(remote() ? 28 : 16)}</p><label ${isDemo() ? 'style="display:none"' : ''}><input id="agree" type="checkbox" ${isDemo() ? 'checked' : ''} onchange="document.querySelector('#start').disabled=!this.checked">${isDemo() ? W(7) + ' · ' + T(modeNames.demo, ui) : W(6)}</label>
- <button ${isDemo() ? '' : 'disabled'} class="primary" id="start"  onclick="start()">${W(7)}</button></section>`,
+ <hr>${beforeStudy()}
+ <div class="row"><button ${isDemo() ? '' : 'disabled'} class="primary" id="start" onclick="start()">${W(7)}</button>
+ ${isDemo() ? '' : btn(P('Decline'), 'decline()', 'quiet')}</div></section>`,
     true,
   );
-  const author = { EN:'Author',ZH:'作者信息',JP:'作者情報',KR:'제작자 정보',DE:'Autor',PL:'Autor' }[ui] || 'Author';
-  $('header').insertAdjacentHTML('beforeend', `
+  const author =
+    { EN: 'Author', ZH: '作者信息', JP: '作者情報', KR: '제작자 정보', DE: 'Autor', PL: 'Autor' }[
+      ui
+    ] || 'Author';
+  $('header').insertAdjacentHTML(
+    'beforeend',
+    `
     <button class="authorBook" aria-label="${author}" title="${author}" popovertarget="authorCard">
       <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
         <path d="M5 9q2-.5 4 .5M15 9.5q2-1 4-.5"/>
       </svg>
     </button>
-    <div popover id="authorCard"><strong>Xinbo Gao</strong><a href="mailto:simplegao4213@gmail.com">simplegao4213@gmail.com</a></div>`);
+    <div popover id="authorCard"><strong>Xinbo Gao</strong><a href="mailto:simplegao4213@gmail.com">simplegao4213@gmail.com</a></div>`,
+  );
 }
 function discard() {
   if (confirm(W(19) + '?')) {
@@ -828,7 +850,7 @@ function discard() {
   }
 }
 function snapshot() {
-  if (rehearsal || isDemo()) return;
+  if (rehearsal || isDemo() || activeRun?.submitted) return;
   if (!save(slot(), { packet, activeRun, studyKey: session().study_hash })) toast(W(29));
 }
 async function restore() {
@@ -855,11 +877,19 @@ function session() {
   return packet.current_session;
 }
 async function start() {
-  if (!$('#agree').checked) return;
+  if (!$('#start') || $('#start').disabled || (!isDemo() && !$('#agree')?.checked)) return;
   unlock();
-  if (!isDemo() && get(slot()) && !confirm(W(19) + '?')) return;
+  if (!isDemo() && get(slot())) {
+    if (!confirm(W(19) + '?')) return;
+    if (!save(slot(), null)) {
+      toast(W(29));
+      return;
+    }
+  }
   $('#start').disabled = true;
+  const trigger = $('#start');
   const hash = await fingerprint();
+  if (!trigger.isConnected || (!isDemo() && !$('#agree')?.checked)) return;
   const selected = dynamic ? [...pool] : [];
   const profile = {
     user_uuid: uid(),
@@ -892,6 +922,18 @@ async function start() {
   applyPreferences();
   activeRun = { i: 0, phase: 'primary', ui };
   paused = false;
+  if (!isDemo()) {
+    const s = session();
+    s.consented_at = s.session_start;
+    s.sheet_version = study.ethics?.version || s.consent_version;
+    s.sheet_language = study.ethics ? policyLang(ui) : ui;
+    s.events.push({
+      event_type: 'consent',
+      timestamp: s.consented_at,
+      target_id: s.sheet_language,
+      duration_sec: 0,
+    });
+  }
   log('session_start');
   interlude('intro');
 }
@@ -899,7 +941,7 @@ function assignment() {
   return session().assignment[activeRun.i];
 }
 function log(event_type, target_id = '', duration_sec = 0, fields = {}) {
-  if (isDemo() || !activeRun || session().status === 'complete') return;
+  if (isDemo() || !activeRun || activeRun.submitted || session().status === 'complete') return;
   session().events.push({
     timestamp: now(),
     event_type,
@@ -924,7 +966,9 @@ function begin() {
   enterScene();
 }
 function leave() {
-  if (activeRun && session().status !== 'complete' && !confirm(W(13) + '?')) return;
+  if (activeRun?.sending) return;
+  if (activeRun && !activeRun.submitted && session().status !== 'complete' && !confirm(W(13) + '?'))
+    return;
   closeDetail();
   closeHover();
   log('exit');
@@ -974,12 +1018,31 @@ function done() {
   if (release && !release.repeat && !remote()) save('finished.' + releaseId, true);
   layout(
     hero(W(14), W(24)) +
-      '<div class="card row">' +
-      (isDemo() ? '' : btn(W(15), 'saveResult()', 'primary')) +
-      (remote() ? '<button id="submit" onclick="submitRun(this)">' + W(25) + '</button>' : '') +
-      (!release || release.repeat ? btn(W(23), 'stopRun()') : '') +
+      '<section class="card">' +
+      afterStudy() +
+      (isDemo() ? '' : '<p class="small">' + (remote() ? P(modeNames.server) : W(16)) + '</p>') +
+      '<div class="row">' +
+      (remote()
+        ? '<button class="primary" id="submit" onclick="submitRun(this)">' + W(25) + '</button>'
+        : '') +
+      (isDemo() ? '' : btn(W(15), 'saveResult()', remote() ? 'quiet' : 'primary')) +
+      (isDemo()
+        ? ''
+        : btn(
+            P(activeRun.attempted ? 'Clear local copy' : 'Discard answers'),
+            'discardAnswers()',
+            'quiet',
+          )) +
+      ((!release || release.repeat) && !remote() ? btn(W(23), 'stopRun()') : '') +
       (participantOnly ? '' : btn('Inspect results', 'seeRun()')) +
-      '</div>',
+      '</div>' +
+      (activeRun.attempted
+        ? '<p role="status">' +
+          P('Submission unconfirmed. Retry or check with the study team.') +
+          '</p>' +
+          receiptPanel()
+        : '') +
+      '</section>',
     true,
   );
 }
@@ -987,24 +1050,48 @@ function saveResult() {
   download(session().session_id + '.json', JSON.stringify(packet, null, 2));
 }
 async function submitRun(b) {
-  if (!remote() || session().status !== 'complete') return;
-  b.disabled = true;
+  if (
+    !remote() ||
+    !activeRun ||
+    activeRun.submitted ||
+    activeRun.sending ||
+    session().status !== 'complete'
+  )
+    return;
+  const policy = releaseId && study.ethics;
+  if (policy?.window) activeRun.code ??= uid();
+  activeRun.attempted = true;
+  snapshot();
+  activeRun.sending = true;
+  document.querySelectorAll('button').forEach((el) => (el.disabled = true));
   try {
     const r = await fetch(releaseId ? api + releaseId + '/responses' : './responses', {
       method: 'POST',
       redirect: 'error',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(packet),
+      body: JSON.stringify(policy ? { record: packet, code: activeRun.code } : packet),
+      signal: AbortSignal.timeout(30000),
     });
-    if (!r.ok || (await r.json()).session_id !== session().session_id) throw Error();
-    b.textContent = W(26);
-    if (releaseId) {
-      save(slot(), null);
-      if (!release.repeat) save('finished.' + releaseId, true);
-    }
+    const result = await r.json();
+    if (!r.ok || result.session_id !== session().session_id) throw Error();
+    const receipt = receiptPanel(result.withdraw_until);
+    const cleared = save(slot(), null);
+    if (releaseId && !release.repeat) save('finished.' + releaseId, true);
+    layout(
+      hero(W(14), W(26)) +
+        '<section class="card">' +
+        receipt +
+        (!release || release.repeat ? btn(W(23), 'stopRun()') : '') +
+        '</section>',
+      true,
+    );
+    activeRun.sending = false;
+    packet = null;
+    activeRun = { code: activeRun.code, submitted: true };
+    if (!cleared) toast(W(29));
   } catch {
-    b.disabled = false;
-    toast(W(27));
+    activeRun.sending = false;
+    done();
   }
 }
 window.addEventListener('blur', () => {
@@ -1017,6 +1104,8 @@ window.addEventListener('focus', () => {
   if (activeRun && !paused) log('focus');
 });
 function sample() {
+  ++refreshSerial;
+  viewedRelease = null;
   filterLanguage = filterTrial = '';
   let seed = 20261224;
   function rnd() {
@@ -1088,7 +1177,9 @@ function table(rows) {
     '</tr></thead><tbody>' +
     rows
       .slice(0, 300)
-      .map((row) => '<tr>' + cols.map((k) => '<td>' + esc(row[k] ?? '—') + '</td>').join('') + '</tr>')
+      .map(
+        (row) => '<tr>' + cols.map((k) => '<td>' + esc(row[k] ?? '—') + '</td>').join('') + '</tr>',
+      )
       .join('') +
     '</tbody></table></div>' +
     (rows.length > 300
@@ -1110,7 +1201,7 @@ function analysis() {
  ${demo ? '<div class="notice">Simulated observations · for demonstration only. No participant data.</div>' : ''}
  <div class="stats">${['participants', 'sessions', 'trials', 'issues'].map((k) => '<div class="card"><div class="eyebrow">' + k + '</div><div class="number">' + data[k].length + '</div></div>').join('')}</div>
  <section class="card"><div class="tabs">${tabs.map((k) => btn(k[0].toUpperCase() + k.slice(1), "changeTab('" + k + "')", tab === k ? 'active' : '')).join('')}</div>
- <div id="view"></div></section><div class="row">${btn('Print report', 'window.print()')}${btn('R analysis script', 'rScript()')}${btn('Clear view', 'replaceData([])', 'quiet')}</div>
+ ${ownerActions()}<div id="view"></div></section><div class="row">${btn('Print report', 'window.print()')}${btn('R analysis script', 'rScript()')}${btn('Clear view', 'replaceData([])', 'quiet')}</div>
  <p class="small">Imports replace the view. Each session ID is counted once. Tables retain interrupted and incomplete records for review. Inspect issues before analysis.</p>`);
   renderView();
 }
@@ -1136,7 +1227,9 @@ function renderView() {
       tab === 'Summary'
         ? '<div class="spread"><span>' +
           esc(
-            [t.study, t.version, t.client, t.revision.slice(0, 8), t.trial_id, t.language].join(' · '),
+            [t.study, t.version, t.client, t.revision.slice(0, 8), t.trial_id, t.language].join(
+              ' · ',
+            ),
           ) +
           '</span><span><meter value="' +
           t.final_a / (t.n || 1) +
@@ -1159,10 +1252,16 @@ function renderView() {
   translateUI($('#view'));
 }
 function exportTable() {
+  if (viewedRelease) return refreshHosted(viewedRelease, downloadTable);
+  downloadTable();
+}
+function downloadTable() {
   if (visible.length) download(tab + '.csv', '\ufeff' + csv(visible), 'text/csv');
   else toast('No rows to export.');
 }
-function replaceData(rows) {
+function replaceData(rows, id = null) {
+  ++refreshSerial;
+  viewedRelease = id;
   uploads = rows;
   filterLanguage = filterTrial = '';
   tab = 'Summary';
@@ -1286,7 +1385,8 @@ if (nrow(z) && length(unique(z$study))==1 && length(unique(z$version))==1 &&
     'text/plain',
   );
 }
-if (participantOnly) {
+if (launch.has('withdraw')) withdrawalPage();
+else if (participantOnly) {
   if (typeof embeddedStudy !== 'undefined') study = embeddedStudy;
   openLink();
 } else if (get('draft')?.onDisk) {

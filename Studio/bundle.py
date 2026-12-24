@@ -17,7 +17,7 @@ def render(online='__STUDIO_ADDRESS__'):
     html = read('index.html')
     for name in ['style','stage']:
         html=html.replace(f'<link rel="stylesheet" href="{name}.css">','<style>'+read(name+'.css')+'</style>')
-    for name in ('ink','core','example','media','stage','i18n','publish','feedback','app'):
+    for name in ('ink','core','example','media','stage','i18n','publish','feedback','ethics','app'):
         js=runtime() if name=='ink' else read(name+'.js')
         if name=='publish':js=js.replace('__STUDIO_ADDRESS__',online)
         if name=='media':

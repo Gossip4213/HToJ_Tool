@@ -466,3 +466,12 @@ hr {
 .preview #branchHint {
   margin-top: 16px;
 }
+
+.policy { margin: 0 0 18px; }
+.policy h2 { margin: 0; }
+.policyGrid { display: grid; gap: 0 18px; grid-template-columns: repeat(auto-fit,minmax(min(100%,225px),1fr)); }
+.copyFields { grid-template-columns: repeat(auto-fit,minmax(min(100%,360px),1fr)); }
+.sheetText, .receipt, #policyPreview { overflow-wrap:anywhere; }
+.sheetText p, p.sheetText, span.sheetText, #policyPreview p { white-space: pre-wrap; }
+.sheetText details { border:0; padding:0; }
+.receipt code { font-size:1.05em; user-select:all; }

@@ -3,7 +3,40 @@
 const uiCodes = ['EN', 'ZH', 'JP', 'KR', 'DE', 'PL'];
 const lexicon = new Map(
   `
+Refresh|刷新|更新|새로고침|Aktualisieren|Odśwież
+Preview|预览|プレビュー|미리보기|Vorschau|Podgląd
 Settings|设置|設定|설정|Einstellungen|Ustawienia
+Purpose|研究目的|目的|연구 목적|Ziel|Cel
+What happens|参与流程|手順|진행 과정|Ablauf|Przebieg
+Possible discomfort|可能的不适|負担の可能性|예상되는 불편|Mögliche Belastungen|Możliwy dyskomfort
+Data use and access|数据用途与访问权限|データの利用と閲覧|자료 이용 및 접근|Datennutzung und Zugriff|Użycie danych i dostęp
+Contact|联系方式|連絡先|문의|Kontakt|Kontakt
+Withdrawal and limits|撤回方式与限制|撤回方法と制限|철회 방법 및 제한|Widerruf und Grenzen|Wycofanie i ograniczenia
+Agreement|同意声明|同意事項|동의 내용|Einwilligung|Oświadczenie
+After the study|实验后说明|終了後の説明|실험 후 안내|Nach der Studie|Po badaniu
+Keep responses (days)|答卷保留天数|回答の保管日数|응답 보관 일수|Speicherung (Tage)|Przechowywanie (dni)
+Withdrawal window (days, 0 disables codes)|可撤回天数（0 关闭撤回码）|撤回可能日数（0でコードなし）|철회 기간(일, 0은 코드 없음)|Widerrufsfrist (Tage, 0 ohne Code)|Termin wycofania (dni, 0 bez kodu)
+Use study-specific information|使用本研究的说明|研究専用の説明を使う|연구별 안내 사용|Eigene Studieninformation|Własna informacja o badaniu
+English fallback|说明使用英语|英語で表示|영어로 표시|Englische Ersatzfassung|Tekst angielski
+Incomplete|未填完|未記入|미완성|Unvollständig|Niepełne
+Decline|不参加|参加しない|참여하지 않음|Ablehnen|Odmawiam
+No answers were sent.|没有提交任何回答。|回答は送信されていません。|응답을 보내지 않았습니다.|Keine Antworten gesendet.|Nie wysłano odpowiedzi.
+Discard answers|放弃并清除回答|回答を破棄|응답 삭제|Antworten verwerfen|Usuń odpowiedzi
+The coin result was part of the story. It was set in advance.|硬币的结果是情节的一部分，已预先设定。|コインの結果は物語の一部としてあらかじめ決められていました。|동전 결과는 이야기의 일부로 미리 정해져 있었습니다.|Der Münzwurf war Teil der Geschichte. Sein Ergebnis stand vorher fest.|Wynik rzutu monetą był częścią historii i został ustalony z góry.
+Keep this code and link private.|请私下保存撤回码和链接。|コードとリンクは他人に見せず保管してください。|코드와 링크를 안전하게 보관하세요.|Code und Link vertraulich aufbewahren.|Zachowaj kod i link dla siebie.
+Withdrawal code|撤回码|撤回コード|철회 코드|Widerrufscode|Kod wycofania
+Withdraw my answers|撤回我的回答|回答を撤回|응답 철회|Antworten zurückziehen|Wycofaj odpowiedzi
+Withdraw by|撤回截止|撤回期限|철회 기한|Widerruf bis|Wycofanie do
+Code invalid or expired.|撤回码无效或已过期。|コードが無効か期限切れです。|코드가 잘못되었거나 만료되었습니다.|Code ungültig oder abgelaufen.|Kod jest nieprawidłowy lub wygasł.
+Removed from the study database.|已从实验数据库删除。|研究用データベースから削除しました。|연구 데이터베이스에서 삭제했습니다.|Aus der Studiendatenbank gelöscht.|Usunięto z bazy badania.
+Database retention in days|数据库保留天数|データ保管日数|데이터 보관 일수|Speicherdauer in Tagen|Dni przechowywania
+Days to withdraw after submission|提交后可撤回天数|送信後の撤回可能日数|제출 후 철회 가능 일수|Widerrufsfrist in Tagen ab Abgabe|Dni na wycofanie od przesłania
+Delete response|删除答卷|回答を削除|응답 삭제|Antwort löschen|Usuń odpowiedź
+Cannot be undone.|此操作无法撤销。|取り消せません。|되돌릴 수 없습니다.|Nicht rückgängig zu machen.|Tej czynności nie można cofnąć.
+Check the study information in Publish.|请检查发布页的参与者说明。|公開設定の説明を確認してください。|게시 탭의 안내를 확인하세요.|Studieninformation unter Veröffentlichen prüfen.|Sprawdź informacje w zakładce publikacji.
+Download receipt|保存撤回凭据|控えを保存|확인증 저장|Beleg speichern|Pobierz potwierdzenie
+Submission unconfirmed. Retry or check with the study team.|无法确认是否已提交。可重试或联系研究团队。|送信を確認できません。再試行するか研究担当者にお問い合わせください。|제출 여부를 확인할 수 없습니다. 다시 시도하거나 연구팀에 문의하세요.|Abgabe unbestätigt. Erneut versuchen oder Studienteam kontaktieren.|Brak potwierdzenia. Spróbuj ponownie lub skontaktuj się z badaczami.
+Clear local copy|清除本地副本|端末のコピーを削除|기기 사본 삭제|Lokale Kopie löschen|Usuń lokalną kopię
 Mute all|全部静音|すべてミュート|모두 음소거|Alles stummschalten|Wycisz wszystko
 High contrast|高对比度|高コントラスト|고대비|Hoher Kontrast|Wysoki kontrast
 Reduce motion|减少动态效果|動きを減らす|동작 줄이기|Bewegung reduzieren|Ogranicz ruch

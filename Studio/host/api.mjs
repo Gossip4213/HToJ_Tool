@@ -10,15 +10,43 @@ async function digest(value) {
   const bytes = await crypto.subtle.digest('SHA-256', utf.encode(JSON.stringify(value)));
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
 }
-export async function studyApi(req, db, owner, bucket) {
+const day = 86400000;
+const token = (x) => typeof x === 'string' && /^[a-f0-9]{32}$/.test(x);
+function validPolicy(p) {
+  if (
+    !p ||
+    typeof p.version !== 'string' ||
+    !p.version.trim() ||
+    p.version.length > 64 ||
+    !Number.isInteger(p.keep) ||
+    p.keep < 1 ||
+    p.keep > 36500 ||
+    !Number.isInteger(p.window) ||
+    p.window < 0 ||
+    p.window > p.keep ||
+    !p.sheets?.EN
+  )
+    return false;
+  return Object.entries(p.sheets).every(
+    ([l, t]) =>
+      ['EN', 'ZH', 'JP', 'KR', 'DE', 'PL'].includes(l) &&
+      ['purpose', 'procedure', 'risk', 'use', 'contact', 'withdrawal', 'consent', 'debrief'].every(
+        (k) => typeof t?.[k] === 'string' && t[k].trim() && t[k].length <= 5000,
+      ),
+  );
+}
+export async function sweep(db, now = Date.now()) {
+  return db.prepare('DELETE FROM responses WHERE expires <= ?').bind(now).run();
+}
+export async function studyApi(req, db, owner, bucket, now = Date.now()) {
   const url = new URL(req.url),
     path = url.pathname.slice('/api/htoj/'.length);
-  const post = req.method === 'POST',
-    now = Date.now();
+  const post = req.method === 'POST';
   if (!post && req.method !== 'GET') return error(405, 'Method');
   if (
     post &&
-    (req.headers.get('Origin') !== url.origin || req.headers.get('Content-Type') !== 'application/json')
+    (req.headers.get('Origin') !== url.origin ||
+      req.headers.get('Content-Type') !== 'application/json')
   )
     return error(403, 'Origin');
   const query = (sql, ...args) => (args.length ? db.prepare(sql).bind(...args) : db.prepare(sql));
@@ -38,13 +66,14 @@ export async function studyApi(req, db, owner, bucket) {
       return null;
     }
   };
+  await sweep(db, now);
   if (path === 'mine') {
     if (!owner) return error(401, 'Sign in');
     if (!post)
       return json(
         (
           await query(
-            'SELECT id,title,mode,created,opens,closes,active,revision,(SELECT count(*) FROM responses WHERE release=id) AS total FROM releases WHERE owner=? ORDER BY created DESC LIMIT 100',
+            "SELECT id,title,mode,created,opens,closes,active,revision,(SELECT count(*) FROM responses WHERE release=id AND payload<>'') AS total FROM releases WHERE owner=? ORDER BY created DESC LIMIT 100",
             owner,
           ).all()
         ).results,
@@ -59,7 +88,7 @@ export async function studyApi(req, db, owner, bucket) {
       (closes && closes <= Math.max(opens, now)) ||
       typeof notice !== 'string' ||
       notice.length > 5000 ||
-      (mode === 'server' && !notice.trim())
+      ((mode === 'server' || study?.ethics) && !validPolicy(study?.ethics))
     )
       return error(422, 'Check dates and information sheet');
     if (
@@ -79,7 +108,10 @@ export async function studyApi(req, db, owner, bucket) {
     if (big) {
       if (!bucket) return error(413, 'Study limit 1.5 MB');
       await bucket.put('studies/' + id, snapshot);
-      snapshot = JSON.stringify({ external: true, study: { id: study.id, version: study.version } });
+      snapshot = JSON.stringify({
+        external: true,
+        study: { id: study.id, version: study.version, ethics: study.ethics },
+      });
     }
     try {
       await query(
@@ -101,11 +133,36 @@ export async function studyApi(req, db, owner, bucket) {
     }
     return json({ id, revision }, 201);
   }
-  const m = /^([a-f0-9-]{36})(?:\/(responses|close))?$/.exec(path);
+  const m = /^([a-f0-9-]{36})(?:\/(responses|close|withdraw|delete))?$/.exec(path);
   if (!m) return error(404, 'Unknown link');
   const [, id, action] = m;
   const release = await query('SELECT * FROM releases WHERE id=?', id).first();
   if (!release) return error(404, 'Unknown link');
+  if (action === 'delete' || action === 'withdraw') {
+    if (!post || release.mode !== 'server') return error(405, 'Method');
+    const admin = action === 'delete';
+    if (admin && (!owner || owner !== release.owner)) return error(403, 'Private');
+    const input = await read(512);
+    const code = admin ? input?.sid : input?.code;
+    if (!token(code)) return error(422, 'Invalid code');
+    // A one-way session marker blocks a retry until the original retention deadline.
+    const key = await digest([id, code]);
+    const result = admin
+      ? await query(
+          "UPDATE responses SET payload='',receipt=NULL,until_ms=NULL,received=0 WHERE release=? AND (sid=? OR sid=?) AND payload<>''",
+          id,
+          key,
+          code,
+        ).run()
+      : await query(
+          "UPDATE responses SET payload='',receipt=NULL,until_ms=NULL,received=0 WHERE release=? AND receipt=? AND until_ms>?",
+          id,
+          key,
+          now,
+        ).run();
+    if (!(result.meta?.changes ?? result.changes)) return error(404, 'Unknown or expired');
+    return json({ deleted: true });
+  }
   if (action === 'close' || (action === 'responses' && !post)) {
     if (!owner || owner !== release.owner) return error(403, 'Private');
     if (action === 'close') {
@@ -117,7 +174,7 @@ export async function studyApi(req, db, owner, bucket) {
     if (!Number.isSafeInteger(offset) || offset < 0) return error(400, 'Offset');
     const rows = (
       await query(
-        'SELECT payload FROM responses WHERE release=? ORDER BY rowid LIMIT 10 OFFSET ?',
+        "SELECT payload FROM responses WHERE release=? AND payload<>'' ORDER BY rowid LIMIT 10 OFFSET ?",
         id,
         offset,
       ).all()
@@ -135,8 +192,11 @@ export async function studyApi(req, db, owner, bucket) {
   }
   const { study, notice } = content;
   if (!action && !post) return json({ study, mode, repeat: !!repeat, revision, notice });
-  if (!post || action !== 'responses' || mode !== 'server') return error(403, 'Collection disabled');
-  const data = await read(500000),
+  if (!post || action !== 'responses' || mode !== 'server')
+    return error(403, 'Collection disabled');
+  const policy = study.ethics;
+  const input = await read(500000);
+  const data = policy ? input?.record : input,
     s = data?.current_session;
   if (
     data?.schema_version !== 2 ||
@@ -150,24 +210,47 @@ export async function studyApi(req, db, owner, bucket) {
     s.study_hash !== revision ||
     s.release_id !== id ||
     s.consent_version !== 'release-' + id ||
-    !/^[a-f0-9]{32}$/.test(s.session_id) ||
+    (policy &&
+      (!validPolicy(policy) ||
+        s.sheet_version !== policy.version ||
+        !Object.hasOwn(policy.sheets, s.sheet_language) ||
+        s.sheet_language !==
+          (Object.hasOwn(policy.sheets, data.profile.locked_game_language)
+            ? data.profile.locked_game_language
+            : 'EN') ||
+        typeof s.consented_at !== 'string' ||
+        !Number.isFinite(Date.parse(s.consented_at)) ||
+        Date.parse(s.consented_at) <= now - policy.keep * day ||
+        Date.parse(s.consented_at) > now + 300000 ||
+        s.events?.[0]?.event_type !== 'consent' ||
+        s.events[0].timestamp !== s.consented_at ||
+        s.events[0].target_id !== s.sheet_language ||
+        (policy.window > 0 && !token(input.code)))) ||
+    !token(s.session_id) ||
     !Array.isArray(s.events) ||
     !s.events.some((e) => e?.event_type === 'trial_end')
   )
     return error(422, 'Check submission');
   const payload = JSON.stringify(data);
+  const key = policy ? await digest([id, s.session_id]) : s.session_id;
+  const receipt = policy?.window ? await digest([id, input.code]) : null;
   await query(
-    'INSERT OR IGNORE INTO responses (release,sid,received,payload) VALUES(?,?,?,?)',
+    'INSERT OR IGNORE INTO responses (release,sid,received,payload,expires,until_ms,receipt) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM releases WHERE id=? AND active=1)',
     id,
-    s.session_id,
+    key,
     now,
     payload,
+    policy ? now + day * policy.keep : null,
+    receipt ? now + day * policy.window : null,
+    receipt,
+    id,
   ).run();
   const check = await query(
-    'SELECT payload FROM responses WHERE release=? AND sid=?',
+    'SELECT payload,receipt,until_ms FROM responses WHERE release=? AND sid=?',
     id,
-    s.session_id,
+    key,
   ).first();
-  if (check.payload !== payload) return error(409, 'Already submitted');
-  return json({ session_id: s.session_id });
+  if (check?.payload !== payload || check.receipt !== receipt)
+    return error(409, 'Already submitted');
+  return json({ session_id: s.session_id, withdraw_until: check.until_ms });
 }
